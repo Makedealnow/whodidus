@@ -15,6 +15,13 @@
   0%,100%{box-shadow:0 0 0 0 rgba(242,169,59,0)}
   15%,55%{box-shadow:0 0 0 3px var(--amber),0 0 28px rgba(242,169,59,.45);background-color:rgba(242,169,59,.07)}
 }
+.dwell{animation:c013dwell 7.8s ease-in-out}
+@keyframes c013dwell{
+  0%{box-shadow:0 0 0 0 rgba(242,169,59,0)}
+  5%,18%{box-shadow:0 0 0 3px var(--amber),0 0 28px rgba(242,169,59,.45);background-color:rgba(242,169,59,.07)}
+  92%{box-shadow:0 0 0 3px var(--amber),0 0 28px rgba(242,169,59,.45);background-color:rgba(242,169,59,.07)}
+  100%{box-shadow:0 0 0 0 rgba(242,169,59,0)}
+}
 .arrive{animation:c013arrive 2.5s ease-out}
 @keyframes c013arrive{
   0%{transform:translateX(48px);opacity:0;box-shadow:0 0 0 0 rgba(242,169,59,0)}
@@ -23,7 +30,7 @@
   100%{transform:translateX(0);opacity:1;box-shadow:0 0 0 0 rgba(242,169,59,0)}
 }
 @media (prefers-reduced-motion:reduce){
-  .flash,.arrive{animation-duration:.01s}
+  .flash,.dwell,.arrive{animation-duration:.01s}
 }
 </style>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -252,12 +259,17 @@
     var v = videos[n];
     if (!v) return;
     v.addEventListener("ended", function () {
-      /* 1) Show the written block Sam just covered, with a flash. */
-      if (sums[n]) { goTo(sums[n]); pulse(sums[n], "flash", 2500); }
-      if (n >= 5) return; /* last clip: stop after the flash */
+      /* 1) Show the written block Sam just covered: pulse, then hold the
+         highlight for a ~7.8s dwell so it can actually be read. */
+      if (sums[n]) {
+        goTo(sums[n]);
+        if (n >= 5) { pulse(sums[n], "flash", 2500); return; } /* last clip: stop after the flash */
+        pulse(sums[n], "dwell", 7800);
+      }
+      if (n >= 5) return;
       var nextBox = boxes[n + 1], nextVideo = videos[n + 1];
       if (!nextBox || !nextVideo) return;
-      /* 2) After the flash, slide the next clip in and start it. */
+      /* 2) After the dwell, slide the next clip in and start it. */
       setTimeout(function () {
         goTo(nextBox);
         pulse(nextBox, "arrive", 2500);
@@ -267,7 +279,7 @@
             if (p && p.catch) p.catch(function () { /* blocked: poster + controls remain */ });
           } catch (e) { /* blocked: poster + controls remain */ }
         }, 800);
-      }, 2600);
+      }, 7800);
     });
   });
 })();
