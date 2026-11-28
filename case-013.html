@@ -6,6 +6,26 @@
 <title>Case 013 — Defund. Downrank. Deplatform. | Who Did Us</title>
 <meta name="description" content="In August 2022, the Global Disinformation Index pitched USAID a plan to defund, downrank, and deplatform news outlets — in those words. USAID never bought the pitch. The agency's own released files show what it built instead: a pipeline into Meta's and YouTube's flagging systems. The names, from the documents.">
 <link rel="stylesheet" href="styles.css">
+<style>
+/* Case 013 guided flow (page-local) */
+.part-chip{text-align:center;margin:18px auto 2px}
+.part-chip span{display:inline-block;border:1px solid var(--amber-deep);color:var(--amber);border-radius:999px;padding:4px 14px;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.flash{animation:c013flash 2.5s ease-in-out}
+@keyframes c013flash{
+  0%,100%{box-shadow:0 0 0 0 rgba(242,169,59,0)}
+  15%,55%{box-shadow:0 0 0 3px var(--amber),0 0 28px rgba(242,169,59,.45);background-color:rgba(242,169,59,.07)}
+}
+.arrive{animation:c013arrive 2.5s ease-out}
+@keyframes c013arrive{
+  0%{transform:translateX(48px);opacity:0;box-shadow:0 0 0 0 rgba(242,169,59,0)}
+  20%{transform:translateX(0);opacity:1}
+  35%,60%{box-shadow:0 0 0 3px var(--amber),0 0 28px rgba(242,169,59,.45)}
+  100%{transform:translateX(0);opacity:1;box-shadow:0 0 0 0 rgba(242,169,59,0)}
+}
+@media (prefers-reduced-motion:reduce){
+  .flash,.arrive{animation-duration:.01s}
+}
+</style>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -22,12 +42,13 @@
   <section class="section wrap">
     <p class="eyebrow center">Case 013</p>
     <h1 class="center">Defund. Downrank. Deplatform.</h1>
-    <div class="video-box video-md">
+    <p class="part-chip"><span>Part 1 of 5</span></p>
+    <div class="video-box video-md" id="clip-1">
       <video controls preload="none" playsinline poster="media/case-013-clip-pitch-poster.jpg" src="media/case-013-clip-pitch.mp4" aria-label="Sam presents Case 013: the pitch — 'Defund. Downrank. Deplatform.' — who asked for it, and why the Global Disinformation Index got zero dollars."></video>
     </div>
     <p class="lead center">Those three tactics are a quote — from a pitch a British outfit wrote for USAID in August 2022. USAID never bought the pitch. Its own files show what it built instead: a working pipeline into the platforms' flagging systems.</p>
     <p class="tiny center">Built from the "USAID Files" — 248 internal agency records released November 24–25, 2026. Every document is linked below.</p>
-    <ul class="points">
+    <ul class="points" id="sum-1">
       <li>The pitch: in August 2022, GDI proposed using USAID's platform relationships to defund, downrank, and deplatform outlets in Moldova, Zambia, and Armenia — a pitch Johnny Walsh solicited, with a ten-country list</li>
       <li>The money: about $35.8 million in "disinformation" awards — and $0 to GDI. What ran, ran on staff time</li>
     </ul>
@@ -35,7 +56,8 @@
 
   <section class="section wrap">
     <h2>Who did us</h2>
-    <div class="video-box video-md">
+    <p class="part-chip"><span>Part 2 of 5</span></p>
+    <div class="video-box video-md" id="clip-2">
       <video controls preload="none" playsinline poster="media/case-013-clip-ran-poster.jpg" src="media/case-013-clip-ran.mp4" aria-label="Sam on what ran instead: the Georgia takedown pipeline — 500-plus pages removed — and USAID staff connecting partners into Meta's and YouTube's flagging programs."></video>
     </div>
 
@@ -69,8 +91,9 @@
         <span class="did">Asked Facebook contacts to take down a post naming 38 Chemonics staff in Sudan as CIA operatives, citing "legitimate security concerns." A safety case: the file records the request, not the outcome.</span></li>
     </ul>
 
-    <div class="fact">USAID's February 22, 2022 memo: "In Georgia, Facebook credited the USAID-supported International Society for Fair Elections and Democracy for its removal of more than 500 pages, 100 Facebook accounts and 120 groups, and 56 Instagram accounts that were spreading disinformation."</div>
+    <div class="fact" id="sum-2">USAID's February 22, 2022 memo: "In Georgia, Facebook credited the USAID-supported International Society for Fair Elections and Democracy for its removal of more than 500 pages, 100 Facebook accounts and 120 groups, and 56 Instagram accounts that were spreading disinformation."</div>
 
+    <div id="sum-3">
     <p class="group-label">The warning they filed away (2024)</p>
     <ul class="names">
       <li><span class="who"><strong>Chioma Ayogu</strong></span> <span class="role">— Senior Counsel, USAID</span>
@@ -80,7 +103,9 @@
       <li><span class="who"><strong>Ulvi Ismayil</strong></span> <span class="role">— Senior Media Advisor, USAID</span>
         <span class="did">Reported: "Meta broke its ties with Internews when this report was published" — Internews's own review of Meta's Trusted Partner Program.</span></li>
     </ul>
-    <div class="video-box video-md">
+    </div>
+    <p class="part-chip"><span>Part 3 of 5</span></p>
+    <div class="video-box video-md" id="clip-3">
       <video controls preload="none" playsinline poster="media/case-013-clip-warning-poster.jpg" src="media/case-013-clip-warning.mp4" aria-label="Sam on the warning: USAID's own General Counsel warned the pressure on Meta risked being viewed as coercive — and the Administrator's meeting with Meta got no public readout."></video>
     </div>
   </section>
@@ -106,10 +131,12 @@
 
   <section class="section wrap">
     <h2>The money</h2>
-    <div class="video-box video-md">
+    <p class="part-chip"><span>Part 4 of 5</span></p>
+    <div class="video-box video-md" id="clip-4">
       <video controls preload="none" playsinline poster="media/case-013-clip-money-poster.jpg" src="media/case-013-clip-money.mp4" aria-label="Sam on the money: $35.8 million in 'disinformation' awards to Zinc Network, IREX, Internews, and others — and zero to the Global Disinformation Index."></video>
     </div>
 
+    <div id="sum-4">
     <p class="group-label">What "disinformation" bought — USAID prime awards (USASpending)</p>
     <ul class="names">
       <li><span class="who"><strong>Zinc Network Limited</strong></span> <span class="role">— $9,318,530 · Georgia Information Integrity Program, September 2020</span>
@@ -130,6 +157,7 @@
         <span class="did">A separate direct grant, predating the pitch by five months.</span></li>
     </ul>
     <p class="tiny">Eight prime awards, $35,838,176 — a floor, not a census: only "disinformation"-keyword awards.</p>
+    </div>
 
     <div class="fact">And the Global Disinformation Index? <strong>$0.</strong> USASpending shows no award to GDI — no grant, contract, or direct payment — and nothing in the 248 released files shows one. One limit: prime-award records wouldn't show GDI as a subcontractor under someone else's award.</div>
   </section>
@@ -143,10 +171,11 @@
 
   <section class="section wrap">
     <h2>The question</h2>
-    <div class="video-box video-md">
+    <p class="part-chip"><span>Part 5 of 5</span></p>
+    <div class="video-box video-md" id="clip-5">
       <video controls preload="none" playsinline poster="media/case-013-clip-question-poster.jpg" src="media/case-013-clip-question.mp4" aria-label="Sam asks the question: the stated purpose was countering Russian and Chinese propaganda — is it a core American interest worth tax dollars ahead of everything at home?"></video>
     </div>
-    <p class="lead">The stated purpose was countering Russian and Chinese propaganda — a claim, not a destination. The documents prove something narrower: a doctrine, a lead, channels into Meta's and YouTube's programs, and a playbook for getting accounts taken down — built while the agency's own lawyers warned the pressure risked being coercive, and its press office kept a meeting with Meta unannounced.</p>
+    <p class="lead" id="sum-5">The stated purpose was countering Russian and Chinese propaganda — a claim, not a destination. The documents prove something narrower: a doctrine, a lead, channels into Meta's and YouTube's programs, and a playbook for getting accounts taken down — built while the agency's own lawyers warned the pressure risked being coercive, and its press office kept a meeting with Meta unannounced.</p>
     <div class="fact">Is it a core American interest worth tax dollars ahead of everything at home?</div>
   </section>
 
@@ -194,5 +223,54 @@
   <p>© 2026 Who Did Us</p>
   <p class="tiny">Try Muse — my personal AI agent, free to start: <a href="https://muse.ai/join">https://muse.ai/join</a> — join free, then redeem code 0PQU7J in Settings within 48 hours and we both get 1 billion tokens.</p>
 </footer>
+<script>
+/* Case 013 guided flow: when a clip ends, show its written summary,
+   then bring the next clip into view and start it. Fully guarded —
+   if anything here fails, all five players keep their native controls. */
+(function () {
+  "use strict";
+  var PARTS = [1, 2, 3, 4, 5];
+  var boxes = {}, sums = {}, videos = {};
+  PARTS.forEach(function (n) {
+    boxes[n] = document.getElementById("clip-" + n);
+    sums[n] = document.getElementById("sum-" + n);
+    if (boxes[n]) videos[n] = boxes[n].querySelector("video");
+  });
+  function pulse(el, cls, ms) {
+    if (!el) return;
+    el.classList.remove(cls);
+    void el.offsetWidth; /* restart the animation if re-triggered */
+    el.classList.add(cls);
+    setTimeout(function () { el.classList.remove(cls); }, ms);
+  }
+  function goTo(el) {
+    if (!el) return;
+    try { el.scrollIntoView({ behavior: "smooth", block: "center" }); }
+    catch (e) { el.scrollIntoView(); }
+  }
+  PARTS.forEach(function (n) {
+    var v = videos[n];
+    if (!v) return;
+    v.addEventListener("ended", function () {
+      /* 1) Show the written block Sam just covered, with a flash. */
+      if (sums[n]) { goTo(sums[n]); pulse(sums[n], "flash", 2500); }
+      if (n >= 5) return; /* last clip: stop after the flash */
+      var nextBox = boxes[n + 1], nextVideo = videos[n + 1];
+      if (!nextBox || !nextVideo) return;
+      /* 2) After the flash, slide the next clip in and start it. */
+      setTimeout(function () {
+        goTo(nextBox);
+        pulse(nextBox, "arrive", 2500);
+        setTimeout(function () {
+          try {
+            var p = nextVideo.play();
+            if (p && p.catch) p.catch(function () { /* blocked: poster + controls remain */ });
+          } catch (e) { /* blocked: poster + controls remain */ }
+        }, 800);
+      }, 2600);
+    });
+  });
+})();
+</script>
 </body>
 </html>
