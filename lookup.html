@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Is Your Senator — or Your Representative — on the List? | Who Did Us</title>
+<meta name="description" content="Pick your state and see how your two U.S. senators voted on the Rescissions Act of 2025 — then find your U.S. representative by county, no address needed. Every vote from the official record: Senate Roll Call 411 and House Roll Call 168 on H.R. 4.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+.vote-badge{
+  display:inline-block;padding:7px 16px;border-radius:999px;
+  font-family:"Arial Narrow","Liberation Sans Narrow","Helvetica Neue",Arial,sans-serif;
+  font-size:17px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
+  margin:2px 0 8px;
+}
+.vote-yes{background:var(--amber);color:var(--amber-ink)}
+.vote-no{background:transparent;color:var(--text);border:2px solid var(--panel-line)}
+.vote-nv{background:transparent;color:var(--muted);border:2px dashed var(--panel-line)}
+.vote-line{color:var(--muted);margin:0}
+.case-btns{margin-top:12px;justify-content:flex-start}
+.case-btns .btn{flex:1 1 200px;max-width:none;font-size:16px;padding:12px 14px;min-height:50px}
+.house-finder{max-width:520px;margin:26px auto 0;text-align:left;border-top:1px solid var(--panel-line);padding-top:6px}
+.house-hint{color:var(--muted);margin:10px 0 0}
+.fallback-line{color:var(--muted);font-size:15px;margin:14px 0 0}
+.split-note{font-weight:700;margin:18px 0 4px}
+.district-choices{display:grid;gap:10px;margin-top:12px}
+.district-choices .btn{justify-content:flex-start;text-align:left;width:100%;min-height:52px;font-size:17px}
+.district-choices .btn[aria-pressed="true"]{background:var(--amber);color:var(--amber-ink);border-color:var(--amber)}
+.watch{max-width:520px;margin:22px auto 0}
+.watch h3{font-size:21px;margin:0 0 8px}
+.watch p{font-size:16px;font-weight:400;color:var(--muted);margin:0 0 14px}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <a class="logo" href="index.html" aria-label="Who Did Us — home">Who Did <span>Us</span></a>
+  <nav class="nav">
+    <a href="index.html#cases">Cases</a>
+    <a href="how-we-know.html">How We Know</a>
+    <a href="suggest-a-case.html">Suggest a Case</a>
+    <a href="about.html">About</a>
+  </nav>
+</header>
+<main>
+  <section class="hero wrap">
+    <p class="eyebrow">The Rescissions Vote</p>
+    <h1>Is your senator on the list?</h1>
+    <p class="lead">Senator Kennedy read the list on the Senate floor, July 15, 2025 — Congressional Record, pages S4352–S4354. The House had already passed it in June; two days after Kennedy spoke, the Senate voted on taking the money back. Here's how your senators voted — then find your representative below, by county. No address needed.</p>
+    <div class="state-picker">
+      <label for="state-select">Your state</label>
+      <select id="state-select" aria-label="Choose your state">
+        <option value="">Choose your state…</option>
+          <option value="Alabama">Alabama</option>
+          <option value="Alaska">Alaska</option>
+          <option value="Arizona">Arizona</option>
+          <option value="Arkansas">Arkansas</option>
+          <option value="California">California</option>
+          <option value="Colorado">Colorado</option>
+          <option value="Connecticut">Connecticut</option>
+          <option value="Delaware">Delaware</option>
+          <option value="Florida">Florida</option>
+          <option value="Georgia">Georgia</option>
+          <option value="Hawaii">Hawaii</option>
+          <option value="Idaho">Idaho</option>
+          <option value="Illinois">Illinois</option>
+          <option value="Indiana">Indiana</option>
+          <option value="Iowa">Iowa</option>
+          <option value="Kansas">Kansas</option>
+          <option value="Kentucky">Kentucky</option>
+          <option value="Louisiana">Louisiana</option>
+          <option value="Maine">Maine</option>
+          <option value="Maryland">Maryland</option>
+          <option value="Massachusetts">Massachusetts</option>
+          <option value="Michigan">Michigan</option>
+          <option value="Minnesota">Minnesota</option>
+          <option value="Mississippi">Mississippi</option>
+          <option value="Missouri">Missouri</option>
+          <option value="Montana">Montana</option>
+          <option value="Nebraska">Nebraska</option>
+          <option value="Nevada">Nevada</option>
+          <option value="New Hampshire">New Hampshire</option>
+          <option value="New Jersey">New Jersey</option>
+          <option value="New Mexico">New Mexico</option>
+          <option value="New York">New York</option>
+          <option value="North Carolina">North Carolina</option>
+          <option value="North Dakota">North Dakota</option>
+          <option value="Ohio">Ohio</option>
+          <option value="Oklahoma">Oklahoma</option>
+          <option value="Oregon">Oregon</option>
+          <option value="Pennsylvania">Pennsylvania</option>
+          <option value="Rhode Island">Rhode Island</option>
+          <option value="South Carolina">South Carolina</option>
+          <option value="South Dakota">South Dakota</option>
+          <option value="Tennessee">Tennessee</option>
+          <option value="Texas">Texas</option>
+          <option value="Utah">Utah</option>
+          <option value="Vermont">Vermont</option>
+          <option value="Virginia">Virginia</option>
+          <option value="Washington">Washington</option>
+          <option value="West Virginia">West Virginia</option>
+          <option value="Wisconsin">Wisconsin</option>
+          <option value="Wyoming">Wyoming</option>
+      </select>
+    </div>
+    <div id="senators" aria-live="polite"></div>
+    <div class="house-finder" id="house-finder">
+      <p class="group-label">Your representative — the House vote</p>
+      <div id="house-body"><p class="house-hint">Pick your state above and your representative finder appears here — by county, no address needed.</p></div>
+    </div>
+    <p class="tiny center picker-note">Every vote on this page comes from the official record — Senate Roll Call Vote 411 (July 17, 2025) and House Roll Call 168 (June 12, 2025), both on H.R. 4. The lineups are the members as of those votes: where a seat has changed hands since, the card shows the member who cast the vote and names who holds the seat today (Clerk of the House member list, December 2026). County-to-district matches come from the U.S. Census Bureau's 119th Congress relationship files.</p>
+  </section>
+
+  <section class="section wrap" id="the-vote">
+    <h2 class="center">The vote</h2>
+    <ul class="votes" style="margin-left:auto;margin-right:auto">
+      <li><strong>The bill:</strong> H.R. 4, the Rescissions Act of 2025 — one vote that took back the money in Cases 001–012, including the $1.1 billion for public broadcasting in Case 002.</li>
+      <li><strong>The count:</strong> passed the Senate 51–48 on July 17, 2025 (Roll Call Vote 411).</li>
+      <li><strong>The House went first:</strong> it passed H.R. 4 on June 12, 2025, 214–212 (Roll Call 168). Every YES in the House was a Republican; four Republicans voted NO — Mark Amodei (NV), Brian Fitzpatrick (PA), Nicole Malliotakis (NY) and Mike Turner (OH). Six representatives did not vote, and three seats sat vacant that day — Arizona's 7th, Texas's 18th and Virginia's 11th.</li>
+      <li><strong>Who voted how:</strong> every YES vote was a Republican. Two Republicans voted NO — Susan Collins of Maine and Lisa Murkowski of Alaska. Every Democrat and independent voted NO.</li>
+      <li><strong>One senator did not vote:</strong> Tina Smith of Minnesota.</li>
+      <li><strong>What happened next:</strong> the House agreed to the Senate version the next day, 216–213, and the bill became law on July 24, 2025 (Public Law 119-28).</li>
+    </ul>
+    <div class="fact">
+      <strong>A vote is the act.</strong> Nobody on this page is here for a title or a committee seat — each member of Congress is here for the vote next to their name, in Congress's own record.
+    </div>
+  </section>
+
+  <section class="section wrap" id="documents">
+    <h2>The documents</h2>
+    <ul class="docs">
+      <li><a href="https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00411.htm" target="_blank" rel="noopener">Senate Roll Call Vote 411 — the official record<span class="shows">Every name and vote on this page comes from this record: H.R. 4, On Passage of the Bill, July 17, 2025, 51–48</span></a></li>
+      <li><a href="https://www.congress.gov/bill/119th-congress/house-bill/4/all-actions" target="_blank" rel="noopener">H.R. 4, Rescissions Act of 2025 — full history on Congress.gov<span class="shows">Every step of the bill, from the President's June 3, 2025 rescission messages to Public Law 119-28</span></a></li>
+      <li><a href="https://clerk.house.gov/evs/2025/roll168" target="_blank" rel="noopener">House Roll Call 168 — the Clerk's official record<span class="shows">Every representative's vote on this page comes from this record: H.R. 4, On Passage, June 12, 2025, 214–212</span></a></li>
+      <li><a href="https://clerk.house.gov/Members" target="_blank" rel="noopener">Members of the U.S. House — Clerk of the House<span class="shows">Who holds each House seat today — the source for the seat-today notes and vacancies on the cards above</span></a></li>
+      <li><a href="https://www.census.gov/geographies/reference-files/time-series/geo/relationship-files.2020.html" target="_blank" rel="noopener">Congressional district relationship files — U.S. Census Bureau<span class="shows">Which counties sit in which congressional districts for the 119th Congress — the source for the county finder above</span></a></li>
+      <li><a href="index.html#cases">The cases — what the money was<span class="shows">Cases 001–012: the spending Senator Kennedy charted, case by case, documents linked</span></a></li>
+      <li><a href="how-we-know.html">How We Know — our sourcing rules<span class="shows">If a document doesn't name you, we don't either</span></a></li>
+    </ul>
+  </section>
+
+  <section class="section wrap">
+    <div class="strip">
+      <p>See something outrageous?</p>
+      <a class="btn btn-ghost" href="suggest-a-case.html">Suggest a case</a>
+    </div>
+  </section>
+</main>
+<footer class="site-footer">
+  <p class="brand">Who Did Us — whodidus.com</p>
+  <p>Every name on this site comes from a public document.</p>
+  <nav class="footer-links">
+    <a href="index.html">Home</a>
+    <a href="index.html#cases">Cases</a>
+    <a href="how-we-know.html">How We Know</a>
+    <a href="suggest-a-case.html">Suggest a Case</a>
+    <a href="about.html">About</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="terms.html">Terms</a>
+    <a href="disclaimer.html">Disclaimer</a>
+  </nav>
+  <p>© 2026 Who Did Us</p>
+  <p class="tiny">Try Muse — my personal AI agent, free to start: <a href="https://muse.ai/join">https://muse.ai/join</a> — join free, then redeem code 0PQU7J in Settings within 48 hours and we both get 1 billion tokens.</p>
+</footer>
+<script>
+var WD_FB_URL = "https://www.facebook.com/profile.php?id=61597145272185";
+var WD_WATCH = '<div class="strip watch"><h3>Watch your officials</h3><p>Follow Who Did Us and hear about it when your senator or representative does something — new votes, new cases.</p><a class="btn btn-primary" href="' + WD_FB_URL + '" target="_blank" rel="noopener">Follow Who Did Us on Facebook</a></div>';
+</script>
+<script>
+var VOTES = {
+ "Alabama": [
+  {
+   "name": "Katie Boyd Britt",
+   "party": "Republican",
+   "vote": "Yea"
+  },
+  {
+   "name": "Tommy Tuberville",
+   "party": "Republican",
+   "vote": "Yea"
+  }
+ ],
+ "Alaska": [
+  {
+   "name": "Lisa Murkowski",
+   "party": "Republican",
+   "vote": "Nay",
+   "cases": [
+    {
+     "href": "case-002.html",
+     "label": "Named in Case 002 — $1.1B for Public Broadcasting"
+    }
+   ]
+  },
+  {
+   "name": "Dan Sullivan",
+   "party": "Republican",
+   "vote": "Yea"
+  }
+ ],
+ "Arizona": [
+  {
+   "name": "Ruben Gallego",
+   "party": "Democrat",
+   "vote": "Nay"
+  },
+  {
+   "name": "Mark Kelly",
+   "party": "Democrat",
+   "vote": "Nay"
+  }
+ ],
+ "Arkansas": [
+  {
+   "name": "John Boozman",
+   "party": "Republican",
+   "vote": "Yea"
+  },
+  {
+   "name": "Tom Cotton",
+   "party": "Republican",
+   "vote": "Yea"
+  }
+ ],
+ "California": [
+  {
+   "name": "Alex Padilla",
+   "party": "Democrat",
+   "vote": "Nay"
+  },
+  {
+   "name": "Adam B. Schiff",
+   "party": "Democrat",
+   "vote": "Nay"
+  }
+ ],
+ "Colorado": [
+  {
+   "name": "Michael Bennet",
+   "party": "Democrat",
+   "vote": "Nay"
+  },
+  {
+   "name": "John W. Hickenlooper",
+   "party": "Democrat",
+   "vote": "Nay"
+  }
+ ],
+ "Connecticut": [
+  {
+   "name": "Richard Blumenthal",
+   "party": "Democrat",
+   "vote": "Nay"
+  },
+  {
+   "name": "Christopher Murphy",
+   "party": "Democrat",
+   "vote": "Nay"
+  }
+ ],
+ "Delaware": [
+  {
+   "name": "Lisa Blunt Rochester",
+   "party": "Democrat",
+   "vote": "Nay"
+  },
+  {
+   "name": "Christopher A. Coons",
+   "party": "Democrat",
+   "vote": "Nay",
+   "cases": [
+    {
+     "href": "case-006.html",
+     "label": "Named in Case 006 — Electric Buses in Rwanda"
+    },
+    {
+     "href": "case-008.html",
+     "label": "Named in Case 008 — Melanesian Youth Climate Corps"
+    },
+    {
+     "href": "case-009.html",
+     "label": "Named in Case 009 — Key Populations in Nepal"
+    }
+   ]
+  }
+ ],
+ "Florida": [
+  {
+   "name": "Ashley Moody",
+   "party": "Republican",
+   "vote": "Yea"
+  },
+  {
+   "name": "Rick Scott",
+   "party": "Republican",
+   "vote": "Yea"
+  }
+ ],
+ "Georgia": [
+  {
+   "name": "Jon Ossoff",
+   "party": "Democrat",
+   "vote": "Nay"
+  },
+  {
+   "name": "Raphael G. Warnock",
+   "party": "Democrat",
+   "vote": "Nay"
+  }
+ ],
+ "Hawaii": [
+  {
+   "name": "Mazie K. Hirono",
+   "party": "Democrat",
+   "vote": "Nay"
+  },
+  {
+   "name": "Brian Schatz",
+   "party": "Democrat",
+   "vote": "Nay"
+  }
+ ],
+ "Idaho": [
+  {
+   "name": "Mike Crapo",
+   "party": "Republican",
+   "vote": "Yea"
+  },
+  {
+   "name": "James E. Risch",
+   "party": "Republican",
+   "vote": "Yea"
+  }
+ ],
+ "Illinois": [
+  {
+   "name": "Tammy Duckworth",
+   "party": "Democrat",
+   "vote": "Nay"
+  },
+  {
+   "name": "Richard J. Durbin",
+   "party": "Democrat",
+   "vote": "Nay"
+  }
+ ],
+ "Indiana": [
+  {
+   "name": "Jim Banks",
+   "party": "Republican",
+   "vote": "Yea"
+  },
+  {
+   "name": "Todd Young",
+   "party": "Republican",
+   "vote": "Yea"
+  }
+ ],
+ "Iowa": [
+  {
+   "name": "Joni Ernst",
+   "party": "Republican",
+   "vote": "Yea"
+  },
+  {
+   "name": "Chuck Grassley",
+   "party": "Republican",
+   "vote": "Yea"
+  }
+ ],
+ "Kansas": [
+  {
+   "name": "Roger Marshall",
+   "party": "Republican",
+   "vote": "Yea"
+  },
+  {
+   "name": "Jerry Moran",
+   "party": "Republican",
+   "vote": "Yea"
+  }
+ ],
+ "Kentucky": [
+  {
+   "name": "Mitch McConnell",
+   "party": "Republican",
+   "vote": "Yea"
+  },
+  {
+   "name": "Rand Paul",
+   "party": "Republican",
+   "vote": "Yea"
+  }
+ ],
+ "Louisiana": [
+  {
+   "name": "Bill Cassidy",
+   "party": "Republican",
+   "vote": "Yea"
+  },
+  {
+   "name": "John Kennedy",
+   "party": "Republican",
+   "vote": "Yea",
+   "note": "Senator Kennedy read the list on the Senate floor — every case on this site comes from his July 15, 2025 chart, and he voted yes on the rescission."
+  }
+ ],
+ "Maine": [
+  {
+   "name": "Susan M. Collins",
+   "party": "Republican",
+   "vote": "Nay",
+   "cases": [
+    {
+     "href": "case-002.html",
+     "label": "Named in Case 002 — $1.1B for Public Broadcasting"
+    }
+   ]
+  },
+  {
+   "name": "Angus S. King Jr.",
+   "party": "Independent",
+   "vote": "Nay"
+  }
+ ],
+ "Maryland": [
+  {
+   "name": "Angela Alsobrooks",
+   "party": "Democrat",
+   "vote": "Nay"
+  },
+  {
+   "name": "Chris Van Hollen",
+   "party": "Democrat",
+   "vote": "Nay"
+  }
+ ],
+ "Massachusetts": [
+  {
+   "name": "Edward J. Markey",
+   "party": "Democrat",
+   "vote": "Nay"
+  },
+  {
+   "name": "Elizabeth Warren",
+   "party": "Democrat",
+   "vote": "Nay"
+  }
+ ],
+ "Michigan": [
+  {
+   "name": "Gary C. Peters",
+   "party": "Democrat",
+   "vote": "Nay"
+  },
+  {
+   "name": "Elissa Slotkin",
+   "party": "Democrat",
+   "vote": "Nay"
+  }
+ ],
+ "Minnesota": [
+  {
+   "name": "Amy Klobuchar",
+   "party": "Democrat",
+   "vote": "Nay"
+  },
+  {
+   "name": "Tina Smith",
+   "party": "Democrat",
+   "vote": "Not Voting"
+  }
+ ],
+ "Mississippi": [
+  {
+   "name": "Cindy Hyde-Smith",
+   "party": "Republican",
+   "vote": "Yea"
+  },
+  {
+   "name": "Roger F. Wicker",
+   "party": "Republican",
+   "vote": "Yea"
+  }
+ ],
+ "Missouri": [
+  {
+   "name": "Josh Hawley",
+   "party": "Republican",
+   "vote": "Yea"
+  },
+  {
+   "name": "Eric Schmitt",
+   "party": "Republican",
+   "vote": "Yea",
+   "cases": [
+    {
+     "href": "case-002.html",
+     "label": "Named in Case 002 — $1.1B for Public Broadcasting"
+    }
+   ]
+  }
+ ],
+ "Montana": [
+  {
+   "name": "Steve Daines",
+   "party": "Republican",
+   "vote": "Yea"
+  },
+  {
+   "name": "Tim Sheehy",
+   "party": "Republican",
+   "vote": "Yea"
+  }
+ ],
+ "Nebraska": [
+  {
+   "name": "Deb Fischer",
+   "party": "Republican",
+   "vote": "Yea"
+  },
+  {
+   "name": "Pete Ricketts",
+   "party": "Republican",
+   "vote": "Yea"
+  }
+ ],
+ "Nevada": [
+  {
+   "name": "Catherine Cortez Masto",
+   "party": "Democrat",
+   "vote": "Nay"
+  },
+  {
+   "name": "Jacky Rosen",
+   "party": "Democrat",
+   "vote": "Nay"
+  }
+ ],
+ "New Hampshire": [
+  {
+   "name": "Margaret Wood Hassan",
+   "party": "Democrat",
+   "vote": "Nay"
+  },
+  {
+   "name": "Jeanne Shaheen",
+   "party": "Democrat",
+   "vote": "Nay"
+  }
+ ],
+ "New Jersey": [
+  {
+   "name": "Cory A. Booker",
+   "party": "Democrat",
+   "vote": "Nay"
+  },
+  {
+   "name": "Andy Kim",
+   "party": "Democrat",
+   "vote": "Nay"
+  }
+ ],
+ "New Mexico": [
+  {
+   "name": "Martin Heinrich",
+   "party": "Democrat",
+   "vote": "Nay"
+  },
+  {
+   "name": "Ben Ray Luján",
+   "party": "Democrat",
+   "vote": "Nay"
+  }
+ ],
+ "New York": [
+  {
+   "name": "Kirsten E. Gillibrand",
+   "party": "Democrat",
+   "vote": "Nay"
+  },
+  {
+   "name": "Charles E. Schumer",
+   "party": "Democrat",
+   "vote": "Nay"
+  }
+ ],
+ "North Carolina": [
+  {
+   "name": "Ted Budd",
+   "party": "Republican",
+   "vote": "Yea"
+  },
+  {
+   "name": "Thom Tillis",
+   "party": "Republican",
+   "vote": "Yea"
+  }
+ ],
+ "North Dakota": [
+  {
+   "name": "Kevin Cramer",
+   "party": "Republican",
+   "vote": "Yea"
+  },
+  {
+   "name": "John Hoeven",
+   "party": "Republican",
+   "vote": "Yea"
+  }
+ ],
+ "Ohio": [
+  {
+   "name": "Jon Husted",
+   "party": "Republican",
+   "vote": "Yea"
+  },
+  {
+   "name": "Bernie Moreno",
+   "party": "Republican",
+   "vote": "Yea"
+  }
+ ],
+ "Oklahoma": [
+  {
+   "name": "James Lankford",
+   "party": "Republican",
+   "vote": "Yea"
+  },
+  {
+   "name": "Markwayne Mullin",
+   "party": "Republican",
+   "vote": "Yea"
+  }
+ ],
+ "Oregon": [
+  {
+   "name": "Jeff Merkley",
+   "party": "Democrat",
+   "vote": "Nay"
+  },
+  {
+   "name": "Ron Wyden",
+   "party": "Democrat",
+   "vote": "Nay"
+  }
+ ],
+ "Pennsylvania": [
+  {
+   "name": "John Fetterman",
+   "party": "Democrat",
+   "vote": "Nay"
+  },
+  {
+   "name": "David McCormick",
+   "party": "Republican",
+   "vote": "Yea"
+  }
+ ],
+ "Rhode Island": [
+  {
+   "name": "Jack Reed",
+   "party": "Democrat",
+   "vote": "Nay"
+  },
+  {
+   "name": "Sheldon Whitehouse",
+   "party": "Democrat",
+   "vote": "Nay"
+  }
+ ],
+ "South Carolina": [
+  {
+   "name": "Lindsey Graham",
+   "party": "Republican",
+   "vote": "Yea"
+  },
+  {
+   "name": "Tim Scott",
+   "party": "Republican",
+   "vote": "Yea"
+  }
+ ],
+ "South Dakota": [
+  {
+   "name": "Mike Rounds",
+   "party": "Republican",
+   "vote": "Yea"
+  },
+  {
+   "name": "John Thune",
+   "party": "Republican",
+   "vote": "Yea"
+  }
+ ],
+ "Tennessee": [
+  {
+   "name": "Marsha Blackburn",
+   "party": "Republican",
+   "vote": "Yea"
+  },
+  {
+   "name": "Bill Hagerty",
+   "party": "Republican",
+   "vote": "Yea"
+  }
+ ],
+ "Texas": [
+  {
+   "name": "John Cornyn",
+   "party": "Republican",
+   "vote": "Yea"
+  },
+  {
+   "name": "Ted Cruz",
+   "party": "Republican",
+   "vote": "Yea"
+  }
+ ],
+ "Utah": [
+  {
+   "name": "John R. Curtis",
+   "party": "Republican",
+   "vote": "Yea"
+  },
+  {
+   "name": "Mike Lee",
+   "party": "Republican",
+   "vote": "Yea"
+  }
+ ],
+ "Vermont": [
+  {
+   "name": "Bernard Sanders",
+   "party": "Independent",
+   "vote": "Nay"
+  },
+  {
+   "name": "Peter Welch",
+   "party": "Democrat",
+   "vote": "Nay"
+  }
+ ],
+ "Virginia": [
+  {
+   "name": "Tim Kaine",
+   "party": "Democrat",
+   "vote": "Nay"
+  },
+  {
+   "name": "Mark R. Warner",
+   "party": "Democrat",
+   "vote": "Nay"
+  }
+ ],
+ "Washington": [
+  {
+   "name": "Maria Cantwell",
+   "party": "Democrat",
+   "vote": "Nay"
+  },
+  {
+   "name": "Patty Murray",
+   "party": "Democrat",
+   "vote": "Nay",
+   "cases": [
+    {
+     "href": "case-002.html",
+     "label": "Named in Case 002 — $1.1B for Public Broadcasting"
+    }
+   ]
+  }
+ ],
+ "West Virginia": [
+  {
+   "name": "Shelley Moore Capito",
+   "party": "Republican",
+   "vote": "Yea"
+  },
+  {
+   "name": "James C. Justice",
+   "party": "Republican",
+   "vote": "Yea"
+  }
+ ],
+ "Wisconsin": [
+  {
+   "name": "Tammy Baldwin",
+   "party": "Democrat",
+   "vote": "Nay",
+   "cases": [
+    {
+     "href": "case-002.html",
+     "label": "Named in Case 002 — $1.1B for Public Broadcasting"
+    }
+   ]
+  },
+  {
+   "name": "Ron Johnson",
+   "party": "Republican",
+   "vote": "Yea"
+  }
+ ],
+ "Wyoming": [
+  {
+   "name": "John Barrasso",
+   "party": "Republican",
+   "vote": "Yea"
+  },
+  {
+   "name": "Cynthia M. Lummis",
+   "party": "Republican",
+   "vote": "Yea"
+  }
+ ]
+};
+(function () {
+  var select = document.getElementById("state-select");
+  var out = document.getElementById("senators");
+  function esc(s) {
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+  }
+  function card(s, state) {
+    var badge, line;
+    if (s.vote === "Yea") {
+      badge = '<span class="vote-badge vote-yes">Voted Yes</span>';
+      line = "Voted to pass the Rescissions Act — the vote that took back the money in Cases 001–012.";
+    } else if (s.vote === "Nay") {
+      badge = '<span class="vote-badge vote-no">Voted No</span>';
+      line = "Voted against the Rescissions Act — to leave the money in place.";
+    } else {
+      badge = '<span class="vote-badge vote-nv">Did Not Vote</span>';
+      line = "Recorded as not voting in the Senate's official record, Roll Call 411.";
+    }
+    var h = '<article class="card senator-card">'
+      + '<h3 class="card-title">' + esc(s.name) + '</h3>'
+      + '<p class="senator-party">' + esc(s.party) + ' — U.S. Senator for ' + esc(state) + '</p>'
+      + badge
+      + '<p class="vote-line">' + line + '</p>';
+    if (s.note) {
+      h += '<p class="vote-line" style="margin-top:8px">' + esc(s.note) + '</p>';
+    }
+    if (s.cases && s.cases.length) {
+      h += '<div class="btn-row case-btns">';
+      s.cases.forEach(function (c) {
+        h += '<a class="btn btn-ghost" href="' + esc(c.href) + '">' + esc(c.label) + '</a>';
+      });
+      h += '</div>';
+    } else if (s.vote === "Yea") {
+      h += '<div class="btn-row case-btns"><a class="btn btn-ghost" href="index.html#cases">See the cases this vote covered</a></div>';
+    }
+    return h + '</article>';
+  }
+  function render(state) {
+    var list = VOTES[state];
+    if (!list) { out.innerHTML = ""; return; }
+    var h = '<p class="group-label center">Your senators — ' + esc(state) + '</p>';
+    list.forEach(function (s) { h += card(s, state); });
+    out.innerHTML = h + WD_WATCH;
+  }
+  select.addEventListener("change", function () { render(select.value); });
+})();
+</script>
+
+<script>
+var HOUSE = {"Alabama":{"r":{"1":{"n":"Barry Moore","p":"Republican","v":"Yea"},"2":{"n":"Shomari Figures","p":"Democrat","v":"Nay"},"3":{"n":"Mike Rogers","p":"Republican","v":"Yea"},"4":{"n":"Robert B. Aderholt","p":"Republican","v":"Yea","cs":[["case-002.html","Named in Case 002 — $1.1B for Public Broadcasting"]]},"5":{"n":"Dale W. Strong","p":"Republican","v":"Yea"},"6":{"n":"Gary J. Palmer","p":"Republican","v":"Yea"},"7":{"n":"Terri A. Sewell","p":"Democrat","v":"Nay"}},"c":{"Baldwin County":[[1]],"Coffee County":[[1]],"Covington County":[[1]],"Dale County":[[1]],"Escambia County":[[1]],"Geneva County":[[1]],"Henry County":[[1]],"Houston County":[[1]],"Mobile County":[[1,"includes Saraland and Satsuma"],[2,"includes Mobile and Prichard"]],"Barbour County":[[2]],"Bullock County":[[2]],"Butler County":[[2]],"Clarke County":[[2,"anchored by Mobile"],[7,"includes Jackson and Thomasville"]],"Conecuh County":[[2]],"Crenshaw County":[[2]],"Macon County":[[2]],"Monroe County":[[2]],"Montgomery County":[[2]],"Pike County":[[2]],"Russell County":[[2]],"Washington County":[[2]],"Calhoun County":[[3]],"Chambers County":[[3]],"Cherokee County":[[3]],"Clay County":[[3]],"Cleburne County":[[3]],"Etowah County":[[3]],"Lee County":[[3]],"Randolph County":[[3]],"St. Clair County":[[3]],"Talladega County":[[3,"includes Talladega and Sylacauga"],[6,"includes Talladega Springs and Vincent"]],"Tallapoosa County":[[3]],"Blount County":[[4]],"Colbert County":[[4]],"Cullman County":[[4]],"DeKalb County":[[4]],"Fayette County":[[4]],"Franklin County":[[4]],"Lamar County":[[4]],"Lauderdale County":[[4,"includes Florence and Killen"],[5,"includes Rogersville and Lexington"]],"Marion County":[[4]],"Marshall County":[[4]],"Tuscaloosa County":[[4,"includes Northport and Coker"],[7,"includes Tuscaloosa and Lake View"]],"Walker County":[[4]],"Winston County":[[4]],"Jackson County":[[5]],"Lawrence County":[[5]],"Limestone County":[[5]],"Madison County":[[5]],"Morgan County":[[5]],"Autauga County":[[6]],"Bibb County":[[6]],"Chilton County":[[6]],"Coosa County":[[6]],"Elmore County":[[6]],"Jefferson County":[[6,"includes Hoover and Vestavia Hills"],[7,"includes Birmingham and Homewood"]],"Shelby County":[[6]],"Choctaw County":[[7]],"Dallas County":[[7]],"Greene County":[[7]],"Hale County":[[7]],"Lowndes County":[[7]],"Marengo County":[[7]],"Perry County":[[7]],"Pickens County":[[7]],"Sumter County":[[7]],"Wilcox County":[[7]]}},"Alaska":{"r":{"0":{"n":"Nicholas J. Begich III","p":"Republican","v":"Yea"}},"al":1},"Arizona":{"r":{"1":{"n":"David Schweikert","p":"Republican","v":"Yea"},"2":{"n":"Elijah Crane","p":"Republican","v":"Yea"},"3":{"n":"Yassamin Ansari","p":"Democrat","v":"Nay"},"4":{"n":"Greg Stanton","p":"Democrat","v":"Nay"},"5":{"n":"Andy Biggs","p":"Republican","v":"Yea"},"6":{"n":"Juan Ciscomani","p":"Republican","v":"Yea"},"7":{"n":"Adelita S. Grijalva","p":"Democrat","v":"Vacant"},"8":{"n":"Abraham J. Hamadeh","p":"Republican","v":"Yea"},"9":{"n":"Paul A. Gosar","p":"Republican","v":"Yea"}},"c":{"Maricopa County":[[1,"includes Scottsdale and Fountain Hills"],[2,"anchored by Flagstaff"],[3,"includes Phoenix and Guadalupe"],[4,"includes Mesa and Tempe"],[5,"includes Chandler and Gilbert"],[7,"includes Avondale and Tolleson"],[8,"includes Glendale and Peoria"],[9,"includes Surprise and Goodyear"]],"Apache County":[[2]],"Coconino County":[[2]],"Gila County":[[2]],"Graham County":[[2,"anchored by Flagstaff"],[6,"includes Safford and Thatcher"]],"Mohave County":[[2,"anchored by Flagstaff"],[9,"includes Lake Havasu City and Bullhead City"]],"Navajo County":[[2]],"Pinal County":[[2,"includes Maricopa and Casa Grande"],[5,"includes Apache Junction and Queen Creek"],[6,"includes Eloy and Mammoth"],[7,"anchored by Yuma"]],"Yavapai County":[[2]],"Cochise County":[[6,"includes Sierra Vista and Benson"],[7,"includes Douglas and Bisbee"]],"Greenlee County":[[6]],"Pima County":[[6,"includes Tucson and Marana"],[7,"includes Sahuarita and South Tucson"]],"Santa Cruz County":[[7]],"Yuma County":[[7,"includes Yuma and San Luis"],[9,"includes Wellton"]],"La Paz County":[[9]]}},"Arkansas":{"r":{"1":{"n":"Eric A. \"Rick\" Crawford","p":"Republican","v":"Yea"},"2":{"n":"J. French Hill","p":"Republican","v":"Yea"},"3":{"n":"Steve Womack","p":"Republican","v":"Yea"},"4":{"n":"Bruce Westerman","p":"Republican","v":"Yea"}},"c":{"Arkansas County":[[1]],"Baxter County":[[1]],"Boone County":[[1]],"Chicot County":[[1]],"Clay County":[[1]],"Craighead County":[[1]],"Crittenden County":[[1]],"Cross County":[[1]],"Desha County":[[1]],"Fulton County":[[1]],"Greene County":[[1]],"Independence County":[[1]],"Izard County":[[1]],"Jackson County":[[1]],"Lawrence County":[[1]],"Lee County":[[1]],"Lincoln County":[[1]],"Lonoke County":[[1]],"Marion County":[[1]],"Mississippi County":[[1]],"Monroe County":[[1]],"Phillips County":[[1]],"Poinsett County":[[1]],"Prairie County":[[1]],"Pulaski County":[[1,"anchored by Jonesboro"],[2,"includes Little Rock and North Little Rock"],[4,"includes Wrightsville"]],"Randolph County":[[1]],"St. Francis County":[[1]],"Searcy County":[[1]],"Sharp County":[[1]],"Stone County":[[1]],"Woodruff County":[[1]],"Cleburne County":[[2]],"Conway County":[[2]],"Faulkner County":[[2]],"Perry County":[[2]],"Saline County":[[2]],"Van Buren County":[[2]],"White County":[[2]],"Benton County":[[3]],"Carroll County":[[3]],"Crawford County":[[3]],"Madison County":[[3]],"Sebastian County":[[3,"includes Fort Smith and Greenwood"],[4,"includes Hackett and Mansfield"]],"Washington County":[[3]],"Ashley County":[[4]],"Bradley County":[[4]],"Calhoun County":[[4]],"Clark County":[[4]],"Cleveland County":[[4]],"Columbia County":[[4]],"Dallas County":[[4]],"Drew County":[[4]],"Franklin County":[[4]],"Garland County":[[4]],"Grant County":[[4]],"Hempstead County":[[4]],"Hot Spring County":[[4]],"Howard County":[[4]],"Jefferson County":[[4]],"Johnson County":[[4]],"Lafayette County":[[4]],"Little River County":[[4]],"Logan County":[[4]],"Miller County":[[4]],"Montgomery County":[[4]],"Nevada County":[[4]],"Newton County":[[4]],"Ouachita County":[[4]],"Pike County":[[4]],"Polk County":[[4]],"Pope County":[[4]],"Scott County":[[4]],"Sevier County":[[4]],"Union County":[[4]],"Yell County":[[4]]}},"California":{"r":{"1":{"n":"Doug LaMalfa","p":"Republican","v":"Yea","now":"James Gallagher","np":"Republican"},"2":{"n":"Jared Huffman","p":"Democrat","v":"Nay"},"3":{"n":"Kevin Kiley","p":"Independent","v":"Yea"},"4":{"n":"Mike Thompson","p":"Democrat","v":"Nay"},"5":{"n":"Tom McClintock","p":"Republican","v":"Yea"},"6":{"n":"Ami Bera","p":"Democrat","v":"Nay"},"7":{"n":"Doris O. Matsui","p":"Democrat","v":"Nay"},"8":{"n":"John Garamendi","p":"Democrat","v":"Nay"},"9":{"n":"Josh Harder","p":"Democrat","v":"Nay"},"10":{"n":"Mark DeSaulnier","p":"Democrat","v":"Nay"},"11":{"n":"Nancy Pelosi","p":"Democrat","v":"Nay"},"12":{"n":"Lateefah Simon","p":"Democrat","v":"Nay"},"13":{"n":"Adam Gray","p":"Democrat","v":"Nay"},"14":{"n":"Eric Swalwell","p":"Democrat","v":"Nay","now":"Aisha Wahab","np":"Democrat"},"15":{"n":"Kevin Mullin","p":"Democrat","v":"Nay"},"16":{"n":"Sam T. Liccardo","p":"Democrat","v":"Nay"},"17":{"n":"Ro Khanna","p":"Democrat","v":"Nay"},"18":{"n":"Zoe Lofgren","p":"Democrat","v":"Nay"},"19":{"n":"Jimmy Panetta","p":"Democrat","v":"Nay"},"20":{"n":"Vince Fong","p":"Republican","v":"Yea"},"21":{"n":"Jim Costa","p":"Democrat","v":"Nay"},"22":{"n":"David G. Valadao","p":"Republican","v":"Yea"},"23":{"n":"Jay Obernolte","p":"Republican","v":"Yea"},"24":{"n":"Salud O. Carbajal","p":"Democrat","v":"Nay"},"25":{"n":"Raul Ruiz","p":"Democrat","v":"Nay"},"26":{"n":"Julia Brownley","p":"Democrat","v":"Nay"},"27":{"n":"George Whitesides","p":"Democrat","v":"Nay"},"28":{"n":"Judy Chu","p":"Democrat","v":"Nay"},"29":{"n":"Luz M. Rivas","p":"Democrat","v":"Nay"},"30":{"n":"Laura Friedman","p":"Democrat","v":"Nay"},"31":{"n":"Gilbert Ray Cisneros, Jr.","p":"Democrat","v":"Nay"},"32":{"n":"Brad Sherman","p":"Democrat","v":"Nay"},"33":{"n":"Pete Aguilar","p":"Democrat","v":"Nay"},"34":{"n":"Jimmy Gomez","p":"Democrat","v":"Nay","vac":1},"35":{"n":"Norma J. Torres","p":"Democrat","v":"Nay"},"36":{"n":"Ted Lieu","p":"Democrat","v":"Nay"},"37":{"n":"Sydney Kamlager-Dove","p":"Democrat","v":"Nay"},"38":{"n":"Linda T. Sánchez","p":"Democrat","v":"Nay"},"39":{"n":"Mark Takano","p":"Democrat","v":"Nay"},"40":{"n":"Young Kim","p":"Republican","v":"Yea"},"41":{"n":"Ken Calvert","p":"Republican","v":"Yea"},"42":{"n":"Robert Garcia","p":"Democrat","v":"Nay"},"43":{"n":"Maxine Waters","p":"Democrat","v":"Nay"},"44":{"n":"Nanette Diaz Barragán","p":"Democrat","v":"Nay"},"45":{"n":"Derek Tran","p":"Democrat","v":"Nay"},"46":{"n":"J. Luis Correa","p":"Democrat","v":"Not Voting"},"47":{"n":"Dave Min","p":"Democrat","v":"Nay"},"48":{"n":"Darrell Issa","p":"Republican","v":"Yea"},"49":{"n":"Mike Levin","p":"Democrat","v":"Nay"},"50":{"n":"Scott H. Peters","p":"Democrat","v":"Nay"},"51":{"n":"Sara Jacobs","p":"Democrat","v":"Nay"},"52":{"n":"Juan Vargas","p":"Democrat","v":"Nay"}},"c":{"Butte County":[[1]],"Colusa County":[[1]],"Glenn County":[[1]],"Lassen County":[[1]],"Modoc County":[[1]],"Shasta County":[[1]],"Siskiyou County":[[1]],"Sutter County":[[1]],"Tehama County":[[1]],"Yuba County":[[1,"includes Marysville and Wheatland"],[3,"anchored by Roseville"]],"Del Norte County":[[2]],"Humboldt County":[[2]],"Marin County":[[2]],"Mendocino County":[[2]],"San Francisco County":[[11,"includes San Francisco"],[15,"anchored by San Mateo"]],"Sonoma County":[[2,"includes Petaluma and Windsor"],[4,"includes Santa Rosa and Rohnert Park"]],"Trinity County":[[2]],"Alpine County":[[3]],"El Dorado County":[[3,"includes South Lake Tahoe"],[5,"includes Placerville"]],"Inyo County":[[3]],"Mono County":[[3]],"Nevada County":[[3]],"Placer County":[[3]],"Plumas County":[[3]],"Sacramento County":[[3,"includes Folsom"],[6,"includes Citrus Heights and Rancho Cordova"],[7,"includes Sacramento and Elk Grove"]],"Sierra County":[[3]],"Lake County":[[4]],"Napa County":[[4]],"Solano County":[[4,"includes Vacaville and Dixon"],[7,"anchored by Sacramento"],[8,"includes Vallejo and Fairfield"]],"Yolo County":[[4,"includes Davis and Woodland"],[7,"includes West Sacramento"]],"Amador County":[[5]],"Calaveras County":[[5]],"Fresno County":[[5,"anchored by Modesto"],[13,"includes Coalinga and Kerman"],[20,"includes Clovis"],[21,"includes Fresno and Sanger"]],"Madera County":[[5,"anchored by Modesto"],[13,"includes Madera and Chowchilla"]],"Mariposa County":[[5]],"Stanislaus County":[[5,"includes Modesto and Riverbank"],[9,"anchored by Stockton"],[13,"includes Turlock and Ceres"]],"Tuolumne County":[[5]],"Contra Costa County":[[8,"includes Richmond and Pittsburg"],[9,"anchored by Stockton"],[10,"includes Concord and Antioch"]],"San Joaquin County":[[9,"includes Stockton and Tracy"],[13,"includes Lathrop"]],"Alameda County":[[10,"includes Dublin"],[12,"includes Oakland and Berkeley"],[14,"includes Hayward and Livermore"],[17,"includes Fremont and Newark"]],"Merced County":[[13]],"San Mateo County":[[15,"includes San Mateo and Daly City"],[16,"includes Pacifica and Half Moon Bay"]],"Santa Clara County":[[16,"includes Mountain View and Palo Alto"],[17,"includes Sunnyvale and Santa Clara"],[18,"includes Gilroy and Morgan Hill"],[19,"includes San Jose"]],"Monterey County":[[18,"includes Salinas and Soledad"],[19,"includes Seaside and Monterey"]],"San Benito County":[[18]],"Santa Cruz County":[[18,"includes Watsonville"],[19,"includes Santa Cruz and Scotts Valley"]],"San Luis Obispo County":[[19,"includes El Paso de Robles (Paso Robles) and Atascadero"],[24,"includes San Luis Obispo and Arroyo Grande"]],"Kern County":[[20,"includes Bakersfield and Ridgecrest"],[22,"includes Delano and Wasco"],[23,"includes California City"]],"Kings County":[[20,"includes Lemoore"],[22,"includes Hanford and Corcoran"]],"Tulare County":[[20,"includes Visalia"],[21,"includes Dinuba and Farmersville"],[22,"includes Tulare and Porterville"]],"Los Angeles County":[[23,"anchored by Victorville"],[26,"includes Calabasas and Agoura Hills"],[27,"includes Santa Clarita and Lancaster"],[28,"includes Pasadena and Alhambra"],[29,"includes San Fernando"],[30,"includes Glendale and Burbank"],[31,"includes West Covina and El Monte"],[32,"includes Los Angeles and Malibu"],[34,"anchored by Los Angeles"],[35,"includes Pomona"],[36,"includes Torrance and Santa Monica"],[37,"includes Culver City"],[38,"includes Norwalk and Whittier"],[42,"includes Long Beach and Downey"],[43,"includes Inglewood and Compton"],[44,"includes Carson and South Gate"],[45,"includes Cerritos and Artesia"]],"San Bernardino County":[[23,"includes Victorville and Hesperia"],[25,"includes Needles"],[28,"anchored by Pasadena"],[33,"includes San Bernardino and Rancho Cucamonga"],[35,"includes Fontana and Ontario"],[40,"includes Chino Hills"]],"Santa Barbara County":[[24]],"Ventura County":[[24,"includes San Buenaventura (Ventura) and Ojai"],[26,"includes Oxnard and Thousand Oaks"]],"Imperial County":[[25]],"Riverside County":[[25,"includes Hemet and Indio"],[35,"includes Eastvale"],[39,"includes Riverside and Moreno Valley"],[41,"includes Corona and Menifee"],[48,"includes Murrieta and Temecula"]],"Orange County":[[38,"includes La Habra"],[40,"includes Orange and Mission Viejo"],[45,"includes Garden Grove and Fullerton"],[46,"includes Anaheim and Santa Ana"],[47,"includes Irvine and Huntington Beach"],[49,"includes Laguna Niguel and San Clemente"]],"San Diego County":[[48,"includes Escondido and Santee"],[49,"includes Oceanside and Carlsbad"],[50,"includes San Marcos and Coronado"],[51,"includes San Diego and El Cajon"],[52,"includes Chula Vista and National City"]]}},"Colorado":{"r":{"1":{"n":"Diana DeGette","p":"Democrat","v":"Nay"},"2":{"n":"Joe Neguse","p":"Democrat","v":"Nay"},"3":{"n":"Jeff Hurd","p":"Republican","v":"Yea"},"4":{"n":"Lauren Boebert","p":"Republican","v":"Yea"},"5":{"n":"Jeff Crank","p":"Republican","v":"Yea"},"6":{"n":"Jason Crow","p":"Democrat","v":"Nay"},"7":{"n":"Brittany Pettersen","p":"Democrat","v":"Nay"},"8":{"n":"Gabe Evans","p":"Republican","v":"Yea"}},"c":{"Arapahoe County":[[1,"includes Glendale"],[4,"includes Deer Trail and Bennett"],[6,"includes Aurora and Centennial"]],"Denver County":[[1]],"Jefferson County":[[2,"includes Superior"],[6,"includes Littleton and Bow Mar"],[7,"includes Lakewood and Arvada"]],"Boulder County":[[2]],"Broomfield County":[[2,"anchored by Fort Collins"],[7,"includes Broomfield"]],"Clear Creek County":[[2]],"Eagle County":[[2,"includes Gypsum and Eagle"],[3,"includes Basalt"]],"Gilpin County":[[2]],"Grand County":[[2]],"Jackson County":[[2]],"Larimer County":[[2,"includes Fort Collins and Timnath"],[4,"includes Loveland and Wellington"],[8,"includes Berthoud and Johnstown"]],"Routt County":[[2]],"Summit County":[[2]],"Weld County":[[2,"includes Erie and Longmont"],[4,"includes Windsor and Severance"],[8,"includes Greeley and Evans"]],"Alamosa County":[[3]],"Archuleta County":[[3]],"Conejos County":[[3]],"Costilla County":[[3]],"Delta County":[[3]],"Dolores County":[[3]],"Garfield County":[[3]],"Gunnison County":[[3]],"Hinsdale County":[[3]],"Huerfano County":[[3]],"La Plata County":[[3]],"Las Animas County":[[3]],"Mesa County":[[3]],"Mineral County":[[3]],"Moffat County":[[3]],"Montezuma County":[[3]],"Montrose County":[[3]],"Otero County":[[3]],"Ouray County":[[3]],"Pitkin County":[[3]],"Pueblo County":[[3]],"Rio Blanco County":[[3]],"Rio Grande County":[[3]],"Saguache County":[[3]],"San Juan County":[[3]],"San Miguel County":[[3]],"Adams County":[[4,"includes Bennett"],[6,"includes Aurora"],[7,"includes Arvada"],[8,"includes Thornton and Westminster"]],"Baca County":[[4]],"Bent County":[[4]],"Cheyenne County":[[4]],"Crowley County":[[4]],"Douglas County":[[4,"includes Castle Rock and Parker"],[6,"includes Aurora and Littleton"]],"Elbert County":[[4]],"El Paso County":[[4,"includes Calhan and Ramah"],[5,"includes Colorado Springs and Fountain"]],"Kiowa County":[[4]],"Kit Carson County":[[4]],"Lincoln County":[[4]],"Logan County":[[4]],"Morgan County":[[4]],"Phillips County":[[4]],"Prowers County":[[4]],"Sedgwick County":[[4]],"Washington County":[[4]],"Yuma County":[[4]],"Chaffee County":[[7]],"Custer County":[[7]],"Fremont County":[[7]],"Lake County":[[7]],"Park County":[[7]],"Teller County":[[7]]}},"Connecticut":{"r":{"1":{"n":"John B. Larson","p":"Democrat","v":"Nay"},"2":{"n":"Joe Courtney","p":"Democrat","v":"Nay"},"3":{"n":"Rosa L. DeLauro","p":"Democrat","v":"Nay","cs":[["case-002.html","Named in Case 002 — $1.1B for Public Broadcasting"]]},"4":{"n":"James A. Himes","p":"Democrat","v":"Nay"},"5":{"n":"Jahana Hayes","p":"Democrat","v":"Nay"}},"c":{"Hartford County":[[1,"anchored by Hartford"],[2,"anchored by Norwich"],[5,"anchored by Waterbury"]],"Litchfield County":[[1,"anchored by Hartford"],[5,"anchored by Waterbury"]],"Middlesex County":[[1,"anchored by Hartford"],[2,"anchored by Norwich"],[3,"anchored by New Haven"]],"New Haven County":[[2,"anchored by Norwich"],[3,"anchored by New Haven"],[4,"anchored by Bridgeport"],[5,"anchored by Waterbury"]],"New London County":[[2]],"Tolland County":[[2]],"Windham County":[[2]],"Fairfield County":[[3,"anchored by New Haven"],[4,"anchored by Bridgeport"],[5,"anchored by Waterbury"]]}},"Delaware":{"r":{"0":{"n":"Sarah McBride","p":"Democrat","v":"Nay"}},"al":1},"Florida":{"r":{"1":{"n":"Jimmy Patronis","p":"Republican","v":"Yea"},"2":{"n":"Neal P. Dunn","p":"Republican","v":"Yea"},"3":{"n":"Kat Cammack","p":"Republican","v":"Yea"},"4":{"n":"Aaron Bean","p":"Republican","v":"Yea"},"5":{"n":"John H. Rutherford","p":"Republican","v":"Yea"},"6":{"n":"Randy Fine","p":"Republican","v":"Yea"},"7":{"n":"Cory Mills","p":"Republican","v":"Yea"},"8":{"n":"Mike Haridopolos","p":"Republican","v":"Yea"},"9":{"n":"Darren Soto","p":"Democrat","v":"Nay"},"10":{"n":"Maxwell Frost","p":"Democrat","v":"Nay"},"11":{"n":"Daniel Webster","p":"Republican","v":"Yea"},"12":{"n":"Gus M. Bilirakis","p":"Republican","v":"Yea"},"13":{"n":"Anna Paulina Luna","p":"Republican","v":"Yea"},"14":{"n":"Kathy Castor","p":"Democrat","v":"Nay"},"15":{"n":"Laurel M. Lee","p":"Republican","v":"Not Voting"},"16":{"n":"Vern Buchanan","p":"Republican","v":"Yea"},"17":{"n":"W. Gregory Steube","p":"Republican","v":"Yea"},"18":{"n":"Scott Franklin","p":"Republican","v":"Yea"},"19":{"n":"Byron Donalds","p":"Republican","v":"Yea"},"20":{"n":"Sheila Cherfilus-McCormick","p":"Democrat","v":"Nay","vac":1},"21":{"n":"Brian J. Mast","p":"Republican","v":"Yea"},"22":{"n":"Lois Frankel","p":"Democrat","v":"Nay"},"23":{"n":"Jared Moskowitz","p":"Democrat","v":"Nay"},"24":{"n":"Frederica S. Wilson","p":"Democrat","v":"Nay"},"25":{"n":"Debbie Wasserman Schultz","p":"Democrat","v":"Nay"},"26":{"n":"Mario Diaz-Balart","p":"Republican","v":"Yea"},"27":{"n":"Maria Elvira Salazar","p":"Republican","v":"Yea"},"28":{"n":"Carlos A. Gimenez","p":"Republican","v":"Yea"}},"c":{"Escambia County":[[1]],"Okaloosa County":[[1]],"Santa Rosa County":[[1]],"Walton County":[[1,"includes Freeport and Paxton"],[2,"includes DeFuniak Springs"]],"Bay County":[[2]],"Calhoun County":[[2]],"Franklin County":[[2]],"Gadsden County":[[2]],"Gulf County":[[2]],"Holmes County":[[2]],"Jackson County":[[2]],"Jefferson County":[[2]],"Lafayette County":[[2,"anchored by Tallahassee"],[3,"includes Mayo"]],"Leon County":[[2]],"Liberty County":[[2]],"Madison County":[[2]],"Taylor County":[[2]],"Wakulla County":[[2]],"Washington County":[[2]],"Alachua County":[[3]],"Baker County":[[3]],"Bradford County":[[3]],"Columbia County":[[3]],"Dixie County":[[3]],"Gilchrist County":[[3]],"Hamilton County":[[3]],"Levy County":[[3]],"Marion County":[[3,"includes Ocala and Dunnellon"],[6,"includes Belleview"]],"Suwannee County":[[3]],"Union County":[[3]],"Clay County":[[4]],"Duval County":[[4,"includes Jacksonville and Baldwin"],[5,"includes Jacksonville Beach and Atlantic Beach"]],"Nassau County":[[4]],"St. Johns County":[[5,"includes St. Augustine and St. Augustine Beach"],[6,"includes Marineland"]],"Flagler County":[[6]],"Lake County":[[6,"includes Eustis and Mount Dora"],[11,"includes Clermont and Leesburg"]],"Putnam County":[[6]],"Volusia County":[[6,"includes Daytona Beach and Ormond Beach"],[7,"includes Deltona and Port Orange"]],"Orange County":[[8,"anchored by Palm Bay"],[9,"includes Orlando and Belle Isle"],[10,"includes Winter Park and Maitland"],[11,"includes Apopka and Winter Garden"]],"Seminole County":[[7]],"Brevard County":[[8]],"Indian River County":[[8]],"Osceola County":[[9]],"Polk County":[[9,"anchored by Orlando"],[11,"includes Polk City"],[15,"anchored by Plant City"],[18,"includes Lakeland and Winter Haven"]],"Sumter County":[[11]],"Citrus County":[[12]],"Hernando County":[[12]],"Pasco County":[[12,"includes New Port Richey and Dade City"],[15,"includes Zephyrhills"]],"Pinellas County":[[13,"includes Clearwater and Largo"],[14,"includes St. Petersburg"]],"Hillsborough County":[[14,"includes Tampa"],[15,"includes Plant City and Temple Terrace"],[16,"anchored by Bradenton"]],"Manatee County":[[16]],"Charlotte County":[[17]],"Lee County":[[17,"anchored by North Port"],[19,"includes Cape Coral and Fort Myers"]],"Sarasota County":[[17]],"Collier County":[[18,"anchored by Lakeland"],[19,"includes Naples and Marco Island"],[26,"includes Everglades"]],"DeSoto County":[[18]],"Glades County":[[18]],"Hardee County":[[18]],"Hendry County":[[18]],"Highlands County":[[18]],"Okeechobee County":[[18]],"Broward County":[[20,"includes Sunrise and Lauderhill"],[23,"includes Fort Lauderdale and Coral Springs"],[24,"includes West Park and Pembroke Park"],[25,"includes Pembroke Pines and Hollywood"]],"Palm Beach County":[[20,"includes Royal Palm Beach and Riviera Beach"],[21,"includes West Palm Beach and Jupiter"],[22,"includes Boynton Beach and Delray Beach"],[23,"includes Boca Raton and Highland Beach"]],"Martin County":[[21]],"St. Lucie County":[[21]],"Miami-Dade County":[[24,"includes Miami Gardens and Miami Beach"],[26,"includes Hialeah and Doral"],[27,"includes Miami and Coral Gables"],[28,"includes Homestead and Sweetwater"]],"Monroe County":[[28]]}},"Georgia":{"r":{"1":{"n":"Earl L. \"Buddy\" Carter","p":"Republican","v":"Yea"},"2":{"n":"Sanford D. Bishop, Jr.","p":"Democrat","v":"Nay"},"3":{"n":"Brian Jack","p":"Republican","v":"Yea"},"4":{"n":"Henry C. \"Hank\" Johnson, Jr.","p":"Democrat","v":"Nay"},"5":{"n":"Nikema Williams","p":"Democrat","v":"Nay"},"6":{"n":"Lucy McBath","p":"Democrat","v":"Nay"},"7":{"n":"Richard McCormick","p":"Republican","v":"Yea"},"8":{"n":"Austin Scott","p":"Republican","v":"Yea"},"9":{"n":"Andrew S. Clyde","p":"Republican","v":"Yea"},"10":{"n":"Mike Collins","p":"Republican","v":"Yea"},"11":{"n":"Barry Loudermilk","p":"Republican","v":"Yea"},"12":{"n":"Rick W. Allen","p":"Republican","v":"Yea"},"13":{"n":"David Scott","p":"Democrat","v":"Nay","now":"Everton Blair Jr.","np":"Democrat"},"14":{"n":"Marjorie Taylor Greene","p":"Republican","v":"Yea","now":"Clay Fuller","np":"Republican"}},"c":{"Appling County":[[1]],"Bacon County":[[1]],"Brantley County":[[1]],"Bryan County":[[1]],"Camden County":[[1]],"Charlton County":[[1]],"Chatham County":[[1]],"Effingham County":[[1,"includes Rincon"],[12,"includes Springfield and Guyton"]],"Glynn County":[[1]],"Liberty County":[[1]],"Long County":[[1]],"McIntosh County":[[1]],"Pierce County":[[1]],"Ware County":[[1]],"Wayne County":[[1]],"Baker County":[[2]],"Bibb County":[[2,"includes Macon-Bibb County"],[8,"anchored by Warner Robins"]],"Calhoun County":[[2]],"Chattahoochee County":[[2]],"Clay County":[[2]],"Crawford County":[[2]],"Decatur County":[[2]],"Dooly County":[[2]],"Dougherty County":[[2]],"Early County":[[2]],"Grady County":[[2]],"Houston County":[[2,"includes Centerville"],[8,"includes Warner Robins and Perry"]],"Lee County":[[2]],"Macon County":[[2]],"Marion County":[[2]],"Miller County":[[2]],"Mitchell County":[[2]],"Muscogee County":[[2,"includes Columbus"],[3,"anchored by Newnan"]],"Peach County":[[2]],"Quitman County":[[2]],"Randolph County":[[2]],"Schley County":[[2]],"Seminole County":[[2]],"Stewart County":[[2]],"Sumter County":[[2]],"Talbot County":[[2]],"Taylor County":[[2]],"Terrell County":[[2]],"Thomas County":[[2]],"Webster County":[[2]],"Carroll County":[[3]],"Coweta County":[[3]],"Douglas County":[[3,"includes Villa Rica"],[6,"includes Douglasville and Austell"]],"Fayette County":[[3,"includes Peachtree City and Fayetteville"],[6,"anchored by South Fulton"]],"Haralson County":[[3]],"Harris County":[[3]],"Heard County":[[3]],"Henry County":[[3,"includes Hampton"],[10,"includes McDonough and Locust Grove"],[13,"includes Stockbridge"]],"Lamar County":[[3]],"Meriwether County":[[3]],"Pike County":[[3]],"Spalding County":[[3]],"Troup County":[[3]],"Upson County":[[3]],"DeKalb County":[[4,"includes Stonecrest and Dunwoody"],[5,"includes Brookhaven and Atlanta"],[13,"anchored by Stockbridge"]],"Gwinnett County":[[4,"includes Peachtree Corners and Duluth"],[9,"includes Sugar Hill and Suwanee"],[10,"includes Dacula and Loganville"],[13,"includes Lawrenceville and Snellville"]],"Clayton County":[[5,"includes Forest Park and Riverdale"],[13,"includes Lovejoy and Jonesboro"]],"Fulton County":[[5,"includes Atlanta and East Point"],[6,"includes South Fulton and Union City"],[7,"includes Sandy Springs and Roswell"]],"Cobb County":[[6,"includes Mableton and Smyrna"],[11,"includes Marietta"],[14,"includes Kennesaw and Acworth"]],"Cherokee County":[[7,"includes Ball Ground and Nelson"],[11,"includes Woodstock and Canton"]],"Dawson County":[[7]],"Forsyth County":[[7]],"Hall County":[[7,"includes Flowery Branch and Rest Haven"],[9,"includes Gainesville and Oakwood"]],"Lumpkin County":[[7]],"Atkinson County":[[8]],"Baldwin County":[[8]],"Ben Hill County":[[8]],"Berrien County":[[8]],"Bleckley County":[[8]],"Brooks County":[[8]],"Clinch County":[[8]],"Coffee County":[[8]],"Colquitt County":[[8]],"Cook County":[[8]],"Crisp County":[[8]],"Dodge County":[[8]],"Echols County":[[8]],"Irwin County":[[8]],"Jeff Davis County":[[8]],"Jones County":[[8]],"Lanier County":[[8]],"Lowndes County":[[8]],"Monroe County":[[8]],"Pulaski County":[[8]],"Telfair County":[[8]],"Tift County":[[8]],"Turner County":[[8]],"Twiggs County":[[8]],"Wilcox County":[[8]],"Wilkinson County":[[8]],"Worth County":[[8]],"Banks County":[[9]],"Fannin County":[[9]],"Gilmer County":[[9]],"Habersham County":[[9]],"Jackson County":[[9]],"Rabun County":[[9]],"Stephens County":[[9]],"Towns County":[[9]],"Union County":[[9]],"White County":[[9]],"Barrow County":[[10]],"Butts County":[[10]],"Clarke County":[[10]],"Elbert County":[[10]],"Franklin County":[[10]],"Greene County":[[10]],"Hancock County":[[10]],"Hart County":[[10]],"Jasper County":[[10]],"Madison County":[[10]],"Morgan County":[[10]],"Newton County":[[10,"includes Newborn and Mansfield"],[13,"includes Covington and Oxford"]],"Oconee County":[[10]],"Oglethorpe County":[[10]],"Putnam County":[[10]],"Taliaferro County":[[10]],"Walton County":[[10]],"Wilkes County":[[10,"includes Tignall and Rayle"],[12,"includes Washington"]],"Bartow County":[[11]],"Gordon County":[[11]],"Pickens County":[[11]],"Bulloch County":[[12]],"Burke County":[[12]],"Candler County":[[12]],"Columbia County":[[12]],"Emanuel County":[[12]],"Evans County":[[12]],"Glascock County":[[12]],"Jefferson County":[[12]],"Jenkins County":[[12]],"Johnson County":[[12]],"Laurens County":[[12]],"Lincoln County":[[12]],"McDuffie County":[[12]],"Montgomery County":[[12]],"Richmond County":[[12]],"Screven County":[[12]],"Tattnall County":[[12]],"Toombs County":[[12]],"Treutlen County":[[12]],"Warren County":[[12]],"Washington County":[[12]],"Wheeler County":[[12]],"Rockdale County":[[13]],"Catoosa County":[[14]],"Chattooga County":[[14]],"Dade County":[[14]],"Floyd County":[[14]],"Murray County":[[14]],"Paulding County":[[14]],"Polk County":[[14]],"Walker County":[[14]],"Whitfield County":[[14]]}},"Hawaii":{"r":{"1":{"n":"Ed Case","p":"Democrat","v":"Nay"},"2":{"n":"Jill N. Tokuda","p":"Democrat","v":"Nay"}},"c":{"Honolulu County":[[1,"includes Urban Honolulu"],[2,"anchored by Hilo"]],"Hawaii County":[[2]],"Kalawao County":[[2]],"Kauai County":[[2]],"Maui County":[[2]]}},"Idaho":{"r":{"1":{"n":"Russ Fulcher","p":"Republican","v":"Yea"},"2":{"n":"Michael K. Simpson","p":"Republican","v":"Yea"}},"c":{"Ada County":[[1,"includes Meridian and Eagle"],[2,"includes Boise City and Garden City"]],"Adams County":[[1]],"Benewah County":[[1]],"Boise County":[[1]],"Bonner County":[[1]],"Boundary County":[[1]],"Canyon County":[[1]],"Clearwater County":[[1]],"Gem County":[[1]],"Idaho County":[[1]],"Kootenai County":[[1]],"Latah County":[[1]],"Lewis County":[[1]],"Nez Perce County":[[1]],"Owyhee County":[[1]],"Payette County":[[1]],"Shoshone County":[[1]],"Valley County":[[1]],"Washington County":[[1]],"Bannock County":[[2]],"Bear Lake County":[[2]],"Bingham County":[[2]],"Blaine County":[[2]],"Bonneville County":[[2]],"Butte County":[[2]],"Camas County":[[2]],"Caribou County":[[2]],"Cassia County":[[2]],"Clark County":[[2]],"Custer County":[[2]],"Elmore County":[[2]],"Franklin County":[[2]],"Fremont County":[[2]],"Gooding County":[[2]],"Jefferson County":[[2]],"Jerome County":[[2]],"Lemhi County":[[2]],"Lincoln County":[[2]],"Madison County":[[2]],"Minidoka County":[[2]],"Oneida County":[[2]],"Power County":[[2]],"Teton County":[[2]],"Twin Falls County":[[2]]}},"Illinois":{"r":{"1":{"n":"Jonathan L. Jackson","p":"Democrat","v":"Nay"},"2":{"n":"Robin L. Kelly","p":"Democrat","v":"Nay"},"3":{"n":"Delia C. Ramirez","p":"Democrat","v":"Nay"},"4":{"n":"Jesús G. \"Chuy\" García","p":"Democrat","v":"Nay"},"5":{"n":"Mike Quigley","p":"Democrat","v":"Nay"},"6":{"n":"Sean Casten","p":"Democrat","v":"Nay"},"7":{"n":"Danny K. Davis","p":"Democrat","v":"Nay"},"8":{"n":"Raja Krishnamoorthi","p":"Democrat","v":"Nay"},"9":{"n":"Janice D. Schakowsky","p":"Democrat","v":"Nay"},"10":{"n":"Bradley Scott Schneider","p":"Democrat","v":"Nay"},"11":{"n":"Bill Foster","p":"Democrat","v":"Nay"},"12":{"n":"Mike Bost","p":"Republican","v":"Yea"},"13":{"n":"Nikki Budzinski","p":"Democrat","v":"Nay"},"14":{"n":"Lauren Underwood","p":"Democrat","v":"Nay"},"15":{"n":"Mary E. Miller","p":"Republican","v":"Yea"},"16":{"n":"Darin LaHood","p":"Republican","v":"Yea"},"17":{"n":"Eric Sorensen","p":"Democrat","v":"Nay"}},"c":{"Cook County":[[1,"includes Chicago and Oak Forest"],[2,"includes Calumet City and Lansing"],[3,"includes Elmwood Park and Bartlett"],[4,"includes Cicero and Berwyn"],[5,"includes Arlington Heights and Palatine"],[6,"includes Oak Lawn and Orland Park"],[7,"includes Oak Park and Maywood"],[8,"includes Schaumburg and Des Plaines"],[9,"includes Evanston and Skokie"],[10,"includes Wheeling and Northbrook"],[11,"includes Lemont and Woodridge"]],"Kankakee County":[[1,"includes Bourbonnais and Manteno"],[2,"includes Kankakee and Bradley"]],"Will County":[[1,"includes New Lenox and Lockport"],[2,"includes Crete and University Park"],[11,"includes Bolingbrook and Naperville"],[14,"includes Joliet and Plainfield"]],"Champaign County":[[2,"includes Rantoul and Fisher"],[13,"includes Champaign and Urbana"],[15,"includes Mahomet and St. Joseph"]],"Ford County":[[2,"includes Paxton and Piper City"],[16,"includes Gibson City"]],"Iroquois County":[[2]],"Livingston County":[[2,"includes Pontiac and Dwight"],[16,"includes Flanagan and Cornell"]],"Vermilion County":[[2,"includes Danville and Hoopeston"],[15,"includes Georgetown and Ridge Farm"]],"DuPage County":[[3,"includes Wheaton and Addison"],[4,"includes Hinsdale and Oak Brook"],[6,"includes Downers Grove and Elmhurst"],[8,"includes Carol Stream and Glendale Heights"],[11,"includes Naperville and Aurora"]],"Lake County":[[5,"includes Lake Zurich and Long Grove"],[9,"includes Hawthorn Woods and Lake Barrington"],[10,"includes Waukegan and Mundelein"],[11,"includes Wauconda and Volo"]],"Kane County":[[8,"includes Elgin and Carpentersville"],[11,"includes Aurora and Batavia"],[14,"includes Sugar Grove and Montgomery"]],"McHenry County":[[9,"includes Lake in the Hills and Algonquin"],[10,"includes Johnsburg and Spring Grove"],[11,"includes Crystal Lake and McHenry"],[16,"includes Harvard"]],"Boone County":[[11,"includes Belvidere"],[16,"includes Poplar Grove and Loves Park"]],"DeKalb County":[[11,"includes Genoa and Kingston"],[14,"includes DeKalb and Sycamore"],[16,"includes Kirkland and Lee"]],"Alexander County":[[12]],"Clark County":[[12]],"Clay County":[[12]],"Clinton County":[[12]],"Coles County":[[12,"includes Oakland and Ashmore"],[15,"includes Charleston and Mattoon"]],"Crawford County":[[12]],"Cumberland County":[[12]],"Edwards County":[[12]],"Effingham County":[[12]],"Franklin County":[[12]],"Gallatin County":[[12]],"Hamilton County":[[12]],"Hardin County":[[12]],"Jackson County":[[12]],"Jasper County":[[12]],"Jefferson County":[[12]],"Johnson County":[[12]],"Lawrence County":[[12]],"Marion County":[[12]],"Massac County":[[12]],"Monroe County":[[12]],"Perry County":[[12]],"Pope County":[[12]],"Pulaski County":[[12]],"Randolph County":[[12]],"Richland County":[[12]],"St. Clair County":[[12,"includes O'Fallon and Shiloh"],[13,"includes Belleville and East St. Louis"]],"Saline County":[[12]],"Union County":[[12]],"Wabash County":[[12]],"Washington County":[[12]],"Wayne County":[[12]],"White County":[[12]],"Williamson County":[[12]],"Macon County":[[13,"includes Decatur and Forsyth"],[15,"includes Mount Zion and Maroa"]],"Macoupin County":[[13]],"Madison County":[[13,"includes Granite City and Edwardsville"],[15,"includes Godfrey and Troy"]],"Piatt County":[[13,"includes Monticello and Bement"],[15,"includes Mansfield and Atwood"]],"Sangamon County":[[13,"includes Springfield and Chatham"],[15,"includes Sherman and Riverton"]],"Bureau County":[[14,"includes Spring Valley and De Pue"],[16,"includes Princeton and Walnut"]],"Kendall County":[[14]],"LaSalle County":[[14,"includes Ottawa and Peru"],[16,"includes Streator and Marseilles"]],"Putnam County":[[14,"includes Granville and Hennepin"],[16,"includes McNabb and Magnolia"]],"Adams County":[[15]],"Bond County":[[15]],"Brown County":[[15]],"Calhoun County":[[15]],"Cass County":[[15]],"Christian County":[[15]],"De Witt County":[[15]],"Douglas County":[[15]],"Edgar County":[[15]],"Fayette County":[[15]],"Fulton County":[[15,"includes Lewistown and Astoria"],[17,"includes Canton and Farmington"]],"Greene County":[[15]],"Hancock County":[[15]],"Henderson County":[[15]],"Jersey County":[[15]],"Logan County":[[15]],"McDonough County":[[15,"includes Bushnell and Colchester"],[17,"includes Macomb and Bardolph"]],"Mason County":[[15]],"Menard County":[[15]],"Mercer County":[[15,"includes Aledo and New Boston"],[17,"includes Viola and Matherville"]],"Montgomery County":[[15]],"Morgan County":[[15]],"Moultrie County":[[15]],"Pike County":[[15]],"Schuyler County":[[15]],"Scott County":[[15]],"Shelby County":[[15]],"Warren County":[[15,"includes Roseville and Kirkwood"],[17,"includes Monmouth and Alexis"]],"Grundy County":[[16]],"Henry County":[[16,"includes Geneseo and Cambridge"],[17,"includes Kewanee and Colona"]],"Jo Daviess County":[[16]],"Lee County":[[16]],"McLean County":[[16,"includes Le Roy and Heyworth"],[17,"includes Bloomington and Normal"]],"Marshall County":[[16]],"Ogle County":[[16]],"Peoria County":[[16,"includes Chillicothe and Princeville"],[17,"includes Peoria and Bartonville"]],"Stark County":[[16]],"Stephenson County":[[16,"includes Lena and Orangeville"],[17,"includes Freeport and Pearl City"]],"Tazewell County":[[16,"includes Pekin and East Peoria"],[17,"includes Delavan and South Pekin"]],"Winnebago County":[[16,"includes Machesney Park and Loves Park"],[17,"includes Rockford and Winnebago"]],"Woodford County":[[16]],"Carroll County":[[17]],"Knox County":[[17]],"Rock Island County":[[17]],"Whiteside County":[[17]]}},"Indiana":{"r":{"1":{"n":"Frank J. Mrvan","p":"Democrat","v":"Nay"},"2":{"n":"Rudy Yakym III","p":"Republican","v":"Yea"},"3":{"n":"Marlin A. Stutzman","p":"Republican","v":"Yea"},"4":{"n":"James R. Baird","p":"Republican","v":"Yea"},"5":{"n":"Victoria Spartz","p":"Republican","v":"Yea"},"6":{"n":"Jefferson Shreve","p":"Republican","v":"Yea"},"7":{"n":"André Carson","p":"Democrat","v":"Nay"},"8":{"n":"Mark B. Messmer","p":"Republican","v":"Yea"},"9":{"n":"Erin Houchin","p":"Republican","v":"Yea"}},"c":{"Lake County":[[1]],"LaPorte County":[[1,"includes Michigan City and La Porte"],[2,"includes Kingsford Heights and Wanatah"]],"Porter County":[[1]],"Cass County":[[2,"includes Galveston and Walton"],[4,"includes Logansport and Royal Center"]],"Elkhart County":[[2]],"Fulton County":[[2]],"Kosciusko County":[[2,"includes Warsaw and Winona Lake"],[3,"includes Syracuse and North Webster"]],"Marshall County":[[2]],"Miami County":[[2]],"Pulaski County":[[2]],"St. Joseph County":[[2]],"Starke County":[[2]],"Wabash County":[[2]],"Adams County":[[3]],"Allen County":[[3]],"Blackford County":[[3]],"DeKalb County":[[3]],"Huntington County":[[3]],"Jay County":[[3]],"LaGrange County":[[3]],"Noble County":[[3]],"Randolph County":[[3,"includes Winchester and Union City"],[6,"includes Lynn and Losantville"]],"Steuben County":[[3]],"Wells County":[[3]],"Whitley County":[[3]],"Benton County":[[4]],"Boone County":[[4]],"Carroll County":[[4]],"Clinton County":[[4]],"Fountain County":[[4,"includes Attica and Hillsboro"],[8,"includes Covington and Veedersburg"]],"Hendricks County":[[4]],"Howard County":[[4,"includes Russiaville"],[5,"includes Kokomo and Greentown"]],"Jasper County":[[4]],"Montgomery County":[[4]],"Morgan County":[[4]],"Newton County":[[4]],"Putnam County":[[4]],"Tippecanoe County":[[4]],"Warren County":[[4]],"White County":[[4]],"Delaware County":[[5]],"Grant County":[[5]],"Hamilton County":[[5]],"Madison County":[[5]],"Tipton County":[[5]],"Bartholomew County":[[6,"includes Columbus and Hope"],[9,"includes Jonesville"]],"Fayette County":[[6]],"Hancock County":[[6]],"Henry County":[[6]],"Johnson County":[[6]],"Marion County":[[6,"includes Beech Grove and Cumberland"],[7,"includes Indianapolis city (balance) and Lawrence"]],"Rush County":[[6]],"Shelby County":[[6]],"Union County":[[6]],"Wayne County":[[6]],"Clay County":[[8]],"Crawford County":[[8]],"Daviess County":[[8]],"Dubois County":[[8]],"Gibson County":[[8]],"Greene County":[[8]],"Knox County":[[8]],"Martin County":[[8]],"Orange County":[[8]],"Owen County":[[8]],"Parke County":[[8]],"Perry County":[[8]],"Pike County":[[8]],"Posey County":[[8]],"Spencer County":[[8]],"Sullivan County":[[8]],"Vanderburgh County":[[8]],"Vermillion County":[[8]],"Vigo County":[[8]],"Warrick County":[[8]],"Brown County":[[9]],"Clark County":[[9]],"Dearborn County":[[9]],"Decatur County":[[9]],"Floyd County":[[9]],"Franklin County":[[9]],"Harrison County":[[9]],"Jackson County":[[9]],"Jefferson County":[[9]],"Jennings County":[[9]],"Lawrence County":[[9]],"Monroe County":[[9]],"Ohio County":[[9]],"Ripley County":[[9]],"Scott County":[[9]],"Switzerland County":[[9]],"Washington County":[[9]]}},"Iowa":{"r":{"1":{"n":"Mariannette Miller-Meeks","p":"Republican","v":"Yea"},"2":{"n":"Ashley Hinson","p":"Republican","v":"Yea"},"3":{"n":"Zachary Nunn","p":"Republican","v":"Yea"},"4":{"n":"Randy Feenstra","p":"Republican","v":"Yea"}},"c":{"Cedar County":[[1]],"Clinton County":[[1]],"Des Moines County":[[1]],"Henry County":[[1]],"Iowa County":[[1]],"Jackson County":[[1]],"Jasper County":[[1]],"Jefferson County":[[1]],"Johnson County":[[1]],"Jones County":[[1]],"Keokuk County":[[1]],"Lee County":[[1]],"Louisa County":[[1]],"Mahaska County":[[1]],"Marion County":[[1]],"Muscatine County":[[1]],"Scott County":[[1]],"Van Buren County":[[1]],"Warren County":[[1]],"Washington County":[[1]],"Allamakee County":[[2]],"Benton County":[[2]],"Black Hawk County":[[2]],"Bremer County":[[2]],"Buchanan County":[[2]],"Butler County":[[2]],"Cerro Gordo County":[[2]],"Chickasaw County":[[2]],"Clayton County":[[2]],"Delaware County":[[2]],"Dubuque County":[[2]],"Fayette County":[[2]],"Floyd County":[[2]],"Grundy County":[[2]],"Hardin County":[[2]],"Howard County":[[2]],"Linn County":[[2]],"Mitchell County":[[2]],"Poweshiek County":[[2]],"Tama County":[[2]],"Winneshiek County":[[2]],"Worth County":[[2]],"Adair County":[[3]],"Adams County":[[3]],"Appanoose County":[[3]],"Cass County":[[3]],"Clarke County":[[3]],"Dallas County":[[3]],"Davis County":[[3]],"Decatur County":[[3]],"Greene County":[[3]],"Guthrie County":[[3]],"Lucas County":[[3]],"Madison County":[[3]],"Monroe County":[[3]],"Montgomery County":[[3]],"Page County":[[3]],"Polk County":[[3]],"Ringgold County":[[3]],"Taylor County":[[3]],"Union County":[[3]],"Wapello County":[[3]],"Wayne County":[[3]],"Audubon County":[[4]],"Boone County":[[4]],"Buena Vista County":[[4]],"Calhoun County":[[4]],"Carroll County":[[4]],"Cherokee County":[[4]],"Clay County":[[4]],"Crawford County":[[4]],"Dickinson County":[[4]],"Emmet County":[[4]],"Franklin County":[[4]],"Fremont County":[[4]],"Hamilton County":[[4]],"Hancock County":[[4]],"Harrison County":[[4]],"Humboldt County":[[4]],"Ida County":[[4]],"Kossuth County":[[4]],"Lyon County":[[4]],"Marshall County":[[4]],"Mills County":[[4]],"Monona County":[[4]],"O'Brien County":[[4]],"Osceola County":[[4]],"Palo Alto County":[[4]],"Plymouth County":[[4]],"Pocahontas County":[[4]],"Pottawattamie County":[[4]],"Sac County":[[4]],"Shelby County":[[4]],"Sioux County":[[4]],"Story County":[[4]],"Webster County":[[4]],"Winnebago County":[[4]],"Woodbury County":[[4]],"Wright County":[[4]]}},"Kansas":{"r":{"1":{"n":"Tracey Mann","p":"Republican","v":"Yea"},"2":{"n":"Derek Schmidt","p":"Republican","v":"Yea"},"3":{"n":"Sharice Davids","p":"Democrat","v":"Nay"},"4":{"n":"Ron Estes","p":"Republican","v":"Yea"}},"c":{"Barton County":[[1]],"Cheyenne County":[[1]],"Clark County":[[1]],"Clay County":[[1]],"Cloud County":[[1]],"Decatur County":[[1]],"Dickinson County":[[1]],"Douglas County":[[1,"includes Lawrence"],[2,"includes Eudora and Baldwin City"]],"Ellis County":[[1]],"Ellsworth County":[[1]],"Finney County":[[1]],"Ford County":[[1]],"Gove County":[[1]],"Graham County":[[1]],"Grant County":[[1]],"Gray County":[[1]],"Greeley County":[[1]],"Hamilton County":[[1]],"Haskell County":[[1]],"Hodgeman County":[[1]],"Jackson County":[[1,"includes Holton and Hoyt"],[2,"includes Whiting and Netawaka"]],"Jefferson County":[[1]],"Jewell County":[[1]],"Kearny County":[[1]],"Lane County":[[1]],"Lincoln County":[[1]],"Logan County":[[1]],"McPherson County":[[1]],"Marshall County":[[1]],"Meade County":[[1]],"Mitchell County":[[1]],"Morton County":[[1]],"Ness County":[[1]],"Norton County":[[1]],"Osborne County":[[1]],"Ottawa County":[[1]],"Pawnee County":[[1,"includes Burdett and Rozel"],[4,"includes Larned and Garfield"]],"Phillips County":[[1]],"Pottawatomie County":[[1]],"Rawlins County":[[1]],"Reno County":[[1]],"Republic County":[[1]],"Rice County":[[1]],"Riley County":[[1]],"Rooks County":[[1]],"Rush County":[[1]],"Russell County":[[1]],"Saline County":[[1]],"Scott County":[[1]],"Seward County":[[1]],"Sheridan County":[[1]],"Sherman County":[[1]],"Smith County":[[1]],"Stanton County":[[1]],"Stevens County":[[1]],"Thomas County":[[1]],"Trego County":[[1]],"Wallace County":[[1]],"Washington County":[[1]],"Wichita County":[[1]],"Allen County":[[2]],"Atchison County":[[2]],"Bourbon County":[[2]],"Brown County":[[2]],"Chase County":[[2]],"Cherokee County":[[2]],"Coffey County":[[2]],"Crawford County":[[2]],"Doniphan County":[[2]],"Geary County":[[2]],"Labette County":[[2]],"Leavenworth County":[[2]],"Linn County":[[2]],"Lyon County":[[2]],"Marion County":[[2]],"Montgomery County":[[2]],"Morris County":[[2]],"Nemaha County":[[2]],"Neosho County":[[2]],"Osage County":[[2]],"Shawnee County":[[2]],"Wabaunsee County":[[2]],"Wilson County":[[2]],"Woodson County":[[2]],"Wyandotte County":[[2,"includes Kansas City"],[3,"includes Bonner Springs and Edwardsville"]],"Anderson County":[[3]],"Franklin County":[[3]],"Johnson County":[[3]],"Miami County":[[3]],"Barber County":[[4]],"Butler County":[[4]],"Chautauqua County":[[4]],"Comanche County":[[4]],"Cowley County":[[4]],"Edwards County":[[4]],"Elk County":[[4]],"Greenwood County":[[4]],"Harper County":[[4]],"Harvey County":[[4]],"Kingman County":[[4]],"Kiowa County":[[4]],"Pratt County":[[4]],"Sedgwick County":[[4]],"Stafford County":[[4]],"Sumner County":[[4]]}},"Kentucky":{"r":{"1":{"n":"James Comer","p":"Republican","v":"Yea"},"2":{"n":"Brett Guthrie","p":"Republican","v":"Yea"},"3":{"n":"Morgan McGarvey","p":"Democrat","v":"Nay"},"4":{"n":"Thomas Massie","p":"Republican","v":"Yea"},"5":{"n":"Harold Rogers","p":"Republican","v":"Yea","cs":[["case-005.html","Named in Case 005 — $3M for Circumcisions in Zambia"]]},"6":{"n":"Andy Barr","p":"Republican","v":"Yea"}},"c":{"Adair County":[[1]],"Allen County":[[1]],"Anderson County":[[1,"anchored by Hopkinsville"],[6,"includes Lawrenceburg"]],"Ballard County":[[1]],"Boyle County":[[1]],"Caldwell County":[[1]],"Calloway County":[[1]],"Carlisle County":[[1]],"Casey County":[[1]],"Christian County":[[1]],"Clinton County":[[1]],"Crittenden County":[[1]],"Cumberland County":[[1]],"Franklin County":[[1]],"Fulton County":[[1]],"Graves County":[[1]],"Henderson County":[[1]],"Hickman County":[[1]],"Hopkins County":[[1]],"Livingston County":[[1]],"Logan County":[[1,"includes Russellville and Adairville"],[2,"includes Auburn"]],"Lyon County":[[1]],"McCracken County":[[1]],"Marion County":[[1]],"Marshall County":[[1]],"Metcalfe County":[[1]],"Monroe County":[[1]],"Russell County":[[1]],"Simpson County":[[1]],"Taylor County":[[1]],"Todd County":[[1]],"Trigg County":[[1]],"Union County":[[1]],"Washington County":[[1]],"Webster County":[[1]],"Barren County":[[2]],"Breckinridge County":[[2]],"Bullitt County":[[2]],"Butler County":[[2]],"Daviess County":[[2]],"Edmonson County":[[2]],"Grayson County":[[2]],"Green County":[[2]],"Hancock County":[[2]],"Hardin County":[[2]],"Hart County":[[2]],"Jefferson County":[[2,"anchored by Bowling Green"],[3,"includes Louisville/Jefferson County metro government (balance) and Jeffersontown"]],"Larue County":[[2]],"McLean County":[[2]],"Meade County":[[2]],"Muhlenberg County":[[2]],"Nelson County":[[2,"includes Bardstown and New Haven"],[4,"includes Bloomfield and Fairfield"]],"Ohio County":[[2]],"Warren County":[[2]],"Boone County":[[4]],"Bracken County":[[4]],"Campbell County":[[4]],"Carroll County":[[4]],"Carter County":[[4,"anchored by Covington"],[5,"includes Grayson and Olive Hill"]],"Gallatin County":[[4]],"Grant County":[[4]],"Greenup County":[[4]],"Harrison County":[[4]],"Henry County":[[4]],"Kenton County":[[4]],"Lewis County":[[4]],"Mason County":[[4]],"Oldham County":[[4]],"Owen County":[[4]],"Pendleton County":[[4]],"Robertson County":[[4]],"Shelby County":[[4]],"Spencer County":[[4]],"Trimble County":[[4]],"Bath County":[[5,"includes Owingsville and Sharpsburg"],[6,"anchored by Lexington-Fayette urban county"]],"Bell County":[[5]],"Boyd County":[[5]],"Breathitt County":[[5]],"Clay County":[[5]],"Elliott County":[[5]],"Floyd County":[[5]],"Harlan County":[[5]],"Jackson County":[[5]],"Johnson County":[[5]],"Knott County":[[5]],"Knox County":[[5]],"Laurel County":[[5]],"Lawrence County":[[5]],"Lee County":[[5]],"Leslie County":[[5]],"Letcher County":[[5]],"Lincoln County":[[5]],"McCreary County":[[5]],"Magoffin County":[[5]],"Martin County":[[5]],"Menifee County":[[5]],"Morgan County":[[5]],"Owsley County":[[5]],"Perry County":[[5]],"Pike County":[[5]],"Pulaski County":[[5]],"Rockcastle County":[[5]],"Rowan County":[[5]],"Wayne County":[[5]],"Whitley County":[[5]],"Wolfe County":[[5]],"Bourbon County":[[6]],"Clark County":[[6]],"Estill County":[[6]],"Fayette County":[[6]],"Fleming County":[[6]],"Garrard County":[[6]],"Jessamine County":[[6]],"Madison County":[[6]],"Mercer County":[[6]],"Montgomery County":[[6]],"Nicholas County":[[6]],"Powell County":[[6]],"Scott County":[[6]],"Woodford County":[[6]]}},"Louisiana":{"r":{"1":{"n":"Steve Scalise","p":"Republican","v":"Yea","cs":[["case-002.html","Named in Case 002 — $1.1B for Public Broadcasting"]]},"2":{"n":"Troy A. Carter","p":"Democrat","v":"Nay"},"3":{"n":"Clay Higgins","p":"Republican","v":"Yea"},"4":{"n":"Mike Johnson","p":"Republican","v":"Yea"},"5":{"n":"Julia Letlow","p":"Republican","v":"Yea"},"6":{"n":"Cleo Fields","p":"Democrat","v":"Nay"}},"c":{"Ascension Parish":[[1,"includes Sorrento"],[2,"includes Gonzales and Donaldsonville"],[5,"anchored by Monroe"]],"Jefferson Parish":[[1,"includes Kenner and Harahan"],[2,"includes Gretna and Westwego"]],"Lafourche Parish":[[1,"includes Lockport and Golden Meadow"],[2,"anchored by Gretna"],[3,"includes Thibodaux"]],"Livingston Parish":[[1,"includes Killian and Springfield"],[5,"includes Denham Springs and Walker"]],"Orleans Parish":[[1,"includes New Orleans"],[2,"anchored by Gretna"]],"Plaquemines Parish":[[1]],"St. Bernard Parish":[[1,"anchored by New Orleans"],[2,"anchored by Gretna"]],"St. Charles Parish":[[1,"anchored by New Orleans"],[2,"anchored by Gretna"]],"St. Tammany Parish":[[1]],"Tangipahoa Parish":[[1,"includes Ponchatoula"],[5,"includes Hammond and Amite City"]],"Assumption Parish":[[2]],"Iberville Parish":[[2]],"St. James Parish":[[2]],"St. John the Baptist Parish":[[2]],"Acadia Parish":[[3]],"Calcasieu Parish":[[3,"includes Lake Charles and Westlake"],[4,"includes Sulphur and Vinton"]],"Cameron Parish":[[3]],"Iberia Parish":[[3]],"Jefferson Davis Parish":[[3]],"Lafayette Parish":[[3,"includes Lafayette and Youngsville"],[6,"includes Carencro"]],"St. Martin Parish":[[3]],"St. Mary Parish":[[3]],"Terrebonne Parish":[[3]],"Vermilion Parish":[[3]],"Allen Parish":[[4]],"Beauregard Parish":[[4]],"Bienville Parish":[[4]],"Bossier Parish":[[4]],"Caddo Parish":[[4,"includes Blanchard and Greenwood"],[6,"includes Shreveport"]],"Claiborne Parish":[[4]],"De Soto Parish":[[4,"includes Stonewall and Logansport"],[6,"includes Mansfield and South Mansfield"]],"Evangeline Parish":[[4]],"Grant Parish":[[4]],"Jackson Parish":[[4]],"Lincoln Parish":[[4]],"Ouachita Parish":[[4,"includes Sterlington"],[5,"includes Monroe and West Monroe"]],"Rapides Parish":[[4,"includes Woodworth and Glenmora"],[6,"includes Alexandria and Pineville"]],"Red River Parish":[[4]],"Sabine Parish":[[4]],"Union Parish":[[4]],"Vernon Parish":[[4]],"Webster Parish":[[4]],"Winn Parish":[[4]],"Avoyelles Parish":[[5,"includes Marksville and Hessmer"],[6,"includes Bunkie and Cottonport"]],"Caldwell Parish":[[5]],"Catahoula Parish":[[5]],"Concordia Parish":[[5]],"East Baton Rouge Parish":[[5,"includes Central"],[6,"includes Baton Rouge and Zachary"]],"East Carroll Parish":[[5]],"East Feliciana Parish":[[5]],"Franklin Parish":[[5]],"LaSalle Parish":[[5]],"Madison Parish":[[5]],"Morehouse Parish":[[5]],"Richland Parish":[[5]],"St. Helena Parish":[[5]],"Tensas Parish":[[5]],"Washington Parish":[[5]],"West Carroll Parish":[[5]],"West Feliciana Parish":[[5]],"Natchitoches Parish":[[6]],"Pointe Coupee Parish":[[6]],"St. Landry Parish":[[6]],"West Baton Rouge Parish":[[6]]}},"Maine":{"r":{"1":{"n":"Chellie Pingree","p":"Democrat","v":"Nay"},"2":{"n":"Jared F. Golden","p":"Democrat","v":"Nay"}},"c":{"Cumberland County":[[1]],"Kennebec County":[[1,"includes Waterville"],[2,"includes Augusta and Gardiner"]],"Knox County":[[1]],"Lincoln County":[[1]],"Sagadahoc County":[[1]],"York County":[[1]],"Androscoggin County":[[2]],"Aroostook County":[[2]],"Franklin County":[[2]],"Hancock County":[[2]],"Oxford County":[[2]],"Penobscot County":[[2]],"Piscataquis County":[[2]],"Somerset County":[[2]],"Waldo County":[[2]],"Washington County":[[2]]}},"Maryland":{"r":{"1":{"n":"Andy Harris","p":"Republican","v":"Yea"},"2":{"n":"Johnny Olszewski, Jr.","p":"Democrat","v":"Nay"},"3":{"n":"Sarah Elfreth","p":"Democrat","v":"Nay"},"4":{"n":"Glenn Ivey","p":"Democrat","v":"Nay"},"5":{"n":"Steny H. Hoyer","p":"Democrat","v":"Nay"},"6":{"n":"April McClain Delaney","p":"Democrat","v":"Nay"},"7":{"n":"Kweisi Mfume","p":"Democrat","v":"Nay"},"8":{"n":"Jamie Raskin","p":"Democrat","v":"Nay"}},"c":{"Baltimore County":[[1,"anchored by Salisbury"],[2,"anchored by Westminster"],[7,"anchored by Baltimore"]],"Caroline County":[[1]],"Cecil County":[[1]],"Dorchester County":[[1]],"Harford County":[[1]],"Kent County":[[1]],"Queen Anne's County":[[1]],"Somerset County":[[1]],"Talbot County":[[1]],"Wicomico County":[[1]],"Worcester County":[[1]],"Carroll County":[[2,"includes Westminster and Taneytown"],[3,"includes Mount Airy"]],"Baltimore city":[[2,"anchored by Westminster"],[7,"includes Baltimore"]],"Anne Arundel County":[[3,"includes Annapolis and Highland Beach"],[5,"anchored by Bowie"]],"Howard County":[[3]],"Montgomery County":[[4,"anchored by College Park"],[6,"includes Gaithersburg and Poolesville"],[8,"includes Rockville and Takoma Park"]],"Prince George's County":[[4,"includes College Park and Laurel"],[5,"includes Bowie and Upper Marlboro"]],"Calvert County":[[5]],"Charles County":[[5]],"St. Mary's County":[[5]],"Allegany County":[[6]],"Frederick County":[[6]],"Garrett County":[[6]],"Washington County":[[6]]}},"Massachusetts":{"r":{"1":{"n":"Richard E. Neal","p":"Democrat","v":"Nay"},"2":{"n":"James P. McGovern","p":"Democrat","v":"Nay"},"3":{"n":"Lori Trahan","p":"Democrat","v":"Nay"},"4":{"n":"Jake Auchincloss","p":"Democrat","v":"Nay"},"5":{"n":"Katherine M. Clark","p":"Democrat","v":"Nay"},"6":{"n":"Seth Moulton","p":"Democrat","v":"Nay"},"7":{"n":"Ayanna Pressley","p":"Democrat","v":"Nay"},"8":{"n":"Stephen F. Lynch","p":"Democrat","v":"Nay"},"9":{"n":"William R. Keating","p":"Democrat","v":"Nay"}},"c":{"Berkshire County":[[1]],"Franklin County":[[1,"anchored by Springfield"],[2,"includes Greenfield"]],"Hampden County":[[1]],"Hampshire County":[[1,"anchored by Springfield"],[2,"includes Amherst Town and Northampton"]],"Worcester County":[[1,"includes Southbridge Town"],[2,"includes Worcester and Leominster"],[3,"includes Fitchburg and Gardner"],[4,"anchored by Fall River"]],"Middlesex County":[[2,"anchored by Worcester"],[3,"includes Lowell and Marlborough"],[4,"includes Newton"],[5,"includes Cambridge and Framingham"],[6,"anchored by Lynn"],[7,"includes Somerville and Everett"]],"Norfolk County":[[2,"anchored by Worcester"],[4,"includes Franklin Town"],[5,"anchored by Cambridge"],[7,"includes Randolph Town"],[8,"includes Quincy and Weymouth Town"],[9,"anchored by New Bedford"]],"Essex County":[[3,"includes Lawrence and Haverhill"],[6,"includes Lynn and Peabody"]],"Bristol County":[[4,"includes Fall River and Taunton"],[8,"anchored by Brockton"],[9,"includes New Bedford"]],"Plymouth County":[[4,"anchored by Fall River"],[8,"includes Brockton"],[9,"includes Bridgewater Town"]],"Suffolk County":[[5,"includes Revere and Winthrop Town"],[7,"includes Boston and Chelsea"],[8,"anchored by Brockton"]],"Barnstable County":[[9]],"Dukes County":[[9]],"Nantucket County":[[9]]}},"Michigan":{"r":{"1":{"n":"Jack Bergman","p":"Republican","v":"Yea"},"2":{"n":"John R. Moolenaar","p":"Republican","v":"Yea"},"3":{"n":"Hillary J. Scholten","p":"Democrat","v":"Nay"},"4":{"n":"Bill Huizenga","p":"Republican","v":"Yea"},"5":{"n":"Tim Walberg","p":"Republican","v":"Yea"},"6":{"n":"Debbie Dingell","p":"Democrat","v":"Nay"},"7":{"n":"Tom Barrett","p":"Republican","v":"Yea"},"8":{"n":"Kristen McDonald Rivet","p":"Democrat","v":"Nay"},"9":{"n":"Lisa C. McClain","p":"Republican","v":"Yea"},"10":{"n":"John James","p":"Republican","v":"Yea"},"11":{"n":"Haley M. Stevens","p":"Democrat","v":"Nay"},"12":{"n":"Rashida Tlaib","p":"Democrat","v":"Nay"},"13":{"n":"Shri Thanedar","p":"Democrat","v":"Nay"}},"c":{"Alcona County":[[1]],"Alger County":[[1]],"Alpena County":[[1]],"Antrim County":[[1]],"Arenac County":[[1]],"Baraga County":[[1]],"Benzie County":[[1]],"Charlevoix County":[[1]],"Cheboygan County":[[1]],"Chippewa County":[[1]],"Crawford County":[[1]],"Delta County":[[1]],"Dickinson County":[[1]],"Emmet County":[[1]],"Gogebic County":[[1]],"Grand Traverse County":[[1]],"Houghton County":[[1]],"Iosco County":[[1]],"Iron County":[[1]],"Kalkaska County":[[1]],"Keweenaw County":[[1]],"Leelanau County":[[1]],"Luce County":[[1]],"Mackinac County":[[1]],"Marquette County":[[1]],"Menominee County":[[1]],"Missaukee County":[[1]],"Montmorency County":[[1]],"Ogemaw County":[[1]],"Ontonagon County":[[1]],"Oscoda County":[[1]],"Otsego County":[[1]],"Presque Isle County":[[1]],"Roscommon County":[[1]],"Schoolcraft County":[[1]],"Wexford County":[[1,"includes Buckley"],[2,"includes Cadillac and Manton"]],"Barry County":[[2]],"Clare County":[[2]],"Eaton County":[[2,"includes Vermontville and Sunfield"],[7,"includes Charlotte and Grand Ledge"]],"Gladwin County":[[2]],"Gratiot County":[[2]],"Ionia County":[[2]],"Isabella County":[[2]],"Kent County":[[2,"includes Sparta and Lowell"],[3,"includes Grand Rapids and Wyoming"]],"Lake County":[[2]],"Manistee County":[[2]],"Mason County":[[2]],"Mecosta County":[[2]],"Midland County":[[2,"includes Coleman"],[8,"includes Midland and Sanford"]],"Montcalm County":[[2]],"Muskegon County":[[2,"includes North Muskegon and Whitehall"],[3,"includes Muskegon and Norton Shores"]],"Newaygo County":[[2]],"Oceana County":[[2]],"Osceola County":[[2]],"Ottawa County":[[2,"anchored by Mount Pleasant"],[3,"includes Grand Haven and Coopersville"],[4,"includes Holland and Hudsonville"]],"Allegan County":[[4]],"Berrien County":[[4,"includes Benton Harbor and St. Joseph"],[5,"includes Niles and Buchanan"]],"Calhoun County":[[4,"includes Battle Creek and Springfield"],[5,"includes Albion and Marshall"]],"Kalamazoo County":[[4,"includes Kalamazoo and Portage"],[5,"includes Vicksburg and Schoolcraft"]],"Van Buren County":[[4]],"Branch County":[[5]],"Cass County":[[5]],"Hillsdale County":[[5]],"Jackson County":[[5]],"Lenawee County":[[5]],"Monroe County":[[5,"includes Monroe and Dundee"],[6,"includes Milan and Flat Rock"]],"St. Joseph County":[[5]],"Oakland County":[[6,"includes Novi and Northville"],[7,"includes South Lyon"],[9,"includes Milford and Holly"],[10,"includes Rochester Hills and Rochester"],[11,"includes Troy and Farmington Hills"],[12,"includes Southfield and Beverly Hills"]],"Washtenaw County":[[6]],"Wayne County":[[6,"includes Trenton and Woodhaven"],[12,"includes Dearborn and Livonia"],[13,"includes Detroit and Taylor"]],"Clinton County":[[7]],"Genesee County":[[8]],"Ingham County":[[7]],"Livingston County":[[7]],"Shiawassee County":[[7]],"Bay County":[[8]],"Saginaw County":[[8]],"Tuscola County":[[8,"anchored by Flint"],[9,"includes Caro and Vassar"]],"Huron County":[[9]],"Lapeer County":[[9]],"Macomb County":[[9,"includes New Baltimore and New Haven"],[10,"includes Warren and Sterling Heights"]],"St. Clair County":[[9]],"Sanilac County":[[9]]}},"Minnesota":{"r":{"1":{"n":"Brad Finstad","p":"Republican","v":"Not Voting"},"2":{"n":"Angie Craig","p":"Democrat","v":"Nay"},"3":{"n":"Kelly Morrison","p":"Democrat","v":"Nay"},"4":{"n":"Betty McCollum","p":"Democrat","v":"Nay"},"5":{"n":"Ilhan Omar","p":"Democrat","v":"Nay"},"6":{"n":"Tom Emmer","p":"Republican","v":"Yea"},"7":{"n":"Michelle Fischbach","p":"Republican","v":"Yea"},"8":{"n":"Pete Stauber","p":"Republican","v":"Yea"}},"c":{"Blue Earth County":[[1]],"Brown County":[[1,"includes New Ulm and Sleepy Eye"],[7,"includes Springfield and Comfrey"]],"Dodge County":[[1]],"Faribault County":[[1]],"Fillmore County":[[1]],"Freeborn County":[[1]],"Goodhue County":[[1]],"Houston County":[[1]],"Jackson County":[[1]],"Martin County":[[1]],"Mower County":[[1]],"Nicollet County":[[1]],"Nobles County":[[1]],"Olmsted County":[[1]],"Rice County":[[1,"includes Faribault and Nerstrand"],[2,"includes Northfield and Lonsdale"]],"Rock County":[[1]],"Steele County":[[1]],"Wabasha County":[[1]],"Waseca County":[[1]],"Watonwan County":[[1]],"Winona County":[[1]],"Dakota County":[[2]],"Le Sueur County":[[2]],"Scott County":[[2]],"Washington County":[[2,"includes Cottage Grove and St. Paul Park"],[4,"includes Woodbury and Oakdale"],[8,"includes Forest Lake and Hugo"]],"Anoka County":[[3,"includes Coon Rapids and Anoka"],[5,"includes Fridley and Columbia Heights"],[6,"includes Blaine and Andover"]],"Hennepin County":[[3,"includes Bloomington and Brooklyn Park"],[5,"includes Minneapolis and St. Louis Park"]],"Ramsey County":[[4,"includes St. Paul and Maplewood"],[5,"includes St. Anthony and Spring Lake Park"]],"Benton County":[[6]],"Carver County":[[6]],"Sherburne County":[[6]],"Stearns County":[[6,"includes St. Cloud and Sartell"],[7,"includes Sauk Centre and Cold Spring"]],"Wright County":[[6]],"Becker County":[[7,"includes Detroit Lakes and Frazee"],[8,"includes Ogema and Callaway"]],"Big Stone County":[[7]],"Chippewa County":[[7]],"Clay County":[[7]],"Cottonwood County":[[7]],"Douglas County":[[7]],"Grant County":[[7]],"Hubbard County":[[7,"includes Park Rapids and Akeley"],[8,"includes Laporte"]],"Kandiyohi County":[[7]],"Kittson County":[[7]],"Lac qui Parle County":[[7]],"Lincoln County":[[7]],"Lyon County":[[7]],"McLeod County":[[7]],"Marshall County":[[7]],"Meeker County":[[7]],"Morrison County":[[7]],"Murray County":[[7]],"Norman County":[[7]],"Otter Tail County":[[7]],"Pennington County":[[7]],"Pipestone County":[[7]],"Polk County":[[7]],"Pope County":[[7]],"Red Lake County":[[7]],"Redwood County":[[7]],"Renville County":[[7]],"Roseau County":[[7]],"Sibley County":[[7]],"Stevens County":[[7]],"Swift County":[[7]],"Todd County":[[7]],"Traverse County":[[7]],"Wadena County":[[7]],"Wilkin County":[[7]],"Yellow Medicine County":[[7]],"Aitkin County":[[8]],"Beltrami County":[[8]],"Carlton County":[[8]],"Cass County":[[8]],"Chisago County":[[8]],"Clearwater County":[[8]],"Cook County":[[8]],"Crow Wing County":[[8]],"Isanti County":[[8]],"Itasca County":[[8]],"Kanabec County":[[8]],"Koochiching County":[[8]],"Lake County":[[8]],"Lake of the Woods County":[[8]],"Mahnomen County":[[8]],"Mille Lacs County":[[8]],"Pine County":[[8]],"St. Louis County":[[8]]}},"Mississippi":{"r":{"1":{"n":"Trent Kelly","p":"Republican","v":"Yea"},"2":{"n":"Bennie G. Thompson","p":"Democrat","v":"Nay"},"3":{"n":"Michael Guest","p":"Republican","v":"Yea"},"4":{"n":"Mike Ezell","p":"Republican","v":"Yea"}},"c":{"Alcorn County":[[1]],"Benton County":[[1]],"Calhoun County":[[1]],"Chickasaw County":[[1]],"Choctaw County":[[1]],"Clay County":[[1]],"DeSoto County":[[1]],"Itawamba County":[[1]],"Lafayette County":[[1]],"Lee County":[[1]],"Lowndes County":[[1]],"Marshall County":[[1]],"Monroe County":[[1]],"Oktibbeha County":[[1,"includes Maben and Sturgis"],[3,"includes Starkville"]],"Pontotoc County":[[1]],"Prentiss County":[[1]],"Tate County":[[1]],"Tippah County":[[1]],"Tishomingo County":[[1]],"Union County":[[1]],"Webster County":[[1]],"Adams County":[[2]],"Amite County":[[2]],"Attala County":[[2]],"Bolivar County":[[2]],"Carroll County":[[2]],"Claiborne County":[[2]],"Coahoma County":[[2]],"Copiah County":[[2]],"Franklin County":[[2]],"Grenada County":[[2]],"Hinds County":[[2,"includes Jackson and Clinton"],[3,"anchored by Meridian"]],"Holmes County":[[2]],"Humphreys County":[[2]],"Issaquena County":[[2]],"Jefferson County":[[2]],"Leake County":[[2]],"Leflore County":[[2]],"Madison County":[[2,"includes Canton and Jackson"],[3,"includes Madison and Ridgeland"]],"Montgomery County":[[2]],"Panola County":[[2]],"Quitman County":[[2]],"Sharkey County":[[2]],"Sunflower County":[[2]],"Tallahatchie County":[[2]],"Tunica County":[[2]],"Warren County":[[2]],"Washington County":[[2]],"Wilkinson County":[[2]],"Yalobusha County":[[2]],"Yazoo County":[[2]],"Clarke County":[[3]],"Covington County":[[3]],"Jasper County":[[3]],"Jefferson Davis County":[[3]],"Jones County":[[3,"includes Sandersville"],[4,"includes Laurel and Ellisville"]],"Kemper County":[[3]],"Lauderdale County":[[3]],"Lawrence County":[[3]],"Lincoln County":[[3]],"Marion County":[[3]],"Neshoba County":[[3]],"Newton County":[[3]],"Noxubee County":[[3]],"Pike County":[[3]],"Rankin County":[[3]],"Scott County":[[3]],"Simpson County":[[3]],"Smith County":[[3]],"Walthall County":[[3]],"Winston County":[[3]],"Forrest County":[[4]],"George County":[[4]],"Greene County":[[4]],"Hancock County":[[4]],"Harrison County":[[4]],"Jackson County":[[4]],"Lamar County":[[4]],"Pearl River County":[[4]],"Perry County":[[4]],"Stone County":[[4]],"Wayne County":[[4]]}},"Missouri":{"r":{"1":{"n":"Wesley Bell","p":"Democrat","v":"Nay"},"2":{"n":"Ann Wagner","p":"Republican","v":"Yea"},"3":{"n":"Robert F. Onder, Jr.","p":"Republican","v":"Yea"},"4":{"n":"Mark Alford","p":"Republican","v":"Yea"},"5":{"n":"Emanuel Cleaver","p":"Democrat","v":"Nay"},"6":{"n":"Sam Graves","p":"Republican","v":"Yea"},"7":{"n":"Eric Burlison","p":"Republican","v":"Yea"},"8":{"n":"Jason Smith","p":"Republican","v":"Yea"}},"c":{"St. Louis County":[[1,"includes Florissant and University City"],[2,"includes Chesterfield and Wildwood"]],"St. Louis city":[[1]],"Franklin County":[[2]],"St. Charles County":[[2,"includes Lake St. Louis and Dardenne Prairie"],[3,"includes O'Fallon and St. Charles"]],"Warren County":[[2,"includes Warrenton and Marthasville"],[3,"includes Wright City"]],"Boone County":[[3,"includes Columbia and Ashland"],[4,"includes Centralia and Hallsville"]],"Callaway County":[[3]],"Camden County":[[3,"includes Osage Beach and Village of Four Seasons"],[4,"includes Camdenton and Sunrise Beach"]],"Cole County":[[3]],"Cooper County":[[3]],"Crawford County":[[3]],"Gasconade County":[[3]],"Jefferson County":[[3,"includes De Soto and Hillsboro"],[8,"includes Arnold and Festus"]],"Maries County":[[3]],"Miller County":[[3]],"Moniteau County":[[3]],"Montgomery County":[[3]],"Osage County":[[3]],"Washington County":[[3]],"Barton County":[[4]],"Bates County":[[4]],"Benton County":[[4]],"Cass County":[[4]],"Cedar County":[[4]],"Dade County":[[4]],"Dallas County":[[4]],"Henry County":[[4]],"Hickory County":[[4]],"Howard County":[[4]],"Jackson County":[[4,"includes Blue Springs and Grain Valley"],[5,"includes Kansas City and Independence"],[6,"includes Sugar Creek and Buckner"]],"Johnson County":[[4]],"Laclede County":[[4]],"Lafayette County":[[4]],"Morgan County":[[4]],"Pettis County":[[4]],"Polk County":[[4]],"Pulaski County":[[4]],"St. Clair County":[[4]],"Saline County":[[4]],"Vernon County":[[4]],"Webster County":[[4,"includes Marshfield and Niangua"],[7,"includes Rogersville and Seymour"]],"Clay County":[[5,"includes Kansas City and Gladstone"],[6,"includes Liberty and Smithville"]],"Adair County":[[6]],"Andrew County":[[6]],"Atchison County":[[6]],"Audrain County":[[6]],"Buchanan County":[[6]],"Caldwell County":[[6]],"Carroll County":[[6]],"Chariton County":[[6]],"Clark County":[[6]],"Clinton County":[[6]],"Daviess County":[[6]],"DeKalb County":[[6]],"Gentry County":[[6]],"Grundy County":[[6]],"Harrison County":[[6]],"Holt County":[[6]],"Knox County":[[6]],"Lewis County":[[6]],"Lincoln County":[[6]],"Linn County":[[6]],"Livingston County":[[6]],"Macon County":[[6]],"Marion County":[[6]],"Mercer County":[[6]],"Monroe County":[[6]],"Nodaway County":[[6]],"Pike County":[[6]],"Platte County":[[6]],"Putnam County":[[6]],"Ralls County":[[6]],"Randolph County":[[6]],"Ray County":[[6]],"Schuyler County":[[6]],"Scotland County":[[6]],"Shelby County":[[6]],"Sullivan County":[[6]],"Worth County":[[6]],"Barry County":[[7]],"Christian County":[[7]],"Greene County":[[7]],"Jasper County":[[7]],"Lawrence County":[[7]],"McDonald County":[[7]],"Newton County":[[7]],"Stone County":[[7]],"Taney County":[[7]],"Bollinger County":[[8]],"Butler County":[[8]],"Cape Girardeau County":[[8]],"Carter County":[[8]],"Dent County":[[8]],"Douglas County":[[8]],"Dunklin County":[[8]],"Howell County":[[8]],"Iron County":[[8]],"Madison County":[[8]],"Mississippi County":[[8]],"New Madrid County":[[8]],"Oregon County":[[8]],"Ozark County":[[8]],"Pemiscot County":[[8]],"Perry County":[[8]],"Phelps County":[[8]],"Reynolds County":[[8]],"Ripley County":[[8]],"Ste. Genevieve County":[[8]],"St. Francois County":[[8]],"Scott County":[[8]],"Shannon County":[[8]],"Stoddard County":[[8]],"Texas County":[[8]],"Wayne County":[[8]],"Wright County":[[8]]}},"Montana":{"r":{"1":{"n":"Ryan K. Zinke","p":"Republican","v":"Yea"},"2":{"n":"Troy Downing","p":"Republican","v":"Yea"}},"c":{"Beaverhead County":[[1]],"Deer Lodge County":[[1]],"Flathead County":[[1]],"Gallatin County":[[1]],"Glacier County":[[1]],"Granite County":[[1]],"Lake County":[[1]],"Lincoln County":[[1]],"Madison County":[[1]],"Mineral County":[[1]],"Missoula County":[[1]],"Pondera County":[[1,"includes Valier"],[2,"includes Conrad"]],"Powell County":[[1]],"Ravalli County":[[1]],"Sanders County":[[1]],"Silver Bow County":[[1]],"Big Horn County":[[2]],"Blaine County":[[2]],"Broadwater County":[[2]],"Carbon County":[[2]],"Carter County":[[2]],"Cascade County":[[2]],"Chouteau County":[[2]],"Custer County":[[2]],"Daniels County":[[2]],"Dawson County":[[2]],"Fallon County":[[2]],"Fergus County":[[2]],"Garfield County":[[2]],"Golden Valley County":[[2]],"Hill County":[[2]],"Jefferson County":[[2]],"Judith Basin County":[[2]],"Lewis and Clark County":[[2]],"Liberty County":[[2]],"McCone County":[[2]],"Meagher County":[[2]],"Musselshell County":[[2]],"Park County":[[2]],"Petroleum County":[[2]],"Phillips County":[[2]],"Powder River County":[[2]],"Prairie County":[[2]],"Richland County":[[2]],"Roosevelt County":[[2]],"Rosebud County":[[2]],"Sheridan County":[[2]],"Stillwater County":[[2]],"Sweet Grass County":[[2]],"Teton County":[[2]],"Toole County":[[2]],"Treasure County":[[2]],"Valley County":[[2]],"Wheatland County":[[2]],"Wibaux County":[[2]],"Yellowstone County":[[2]]}},"Nebraska":{"r":{"1":{"n":"Mike Flood","p":"Republican","v":"Yea"},"2":{"n":"Don Bacon","p":"Republican","v":"Yea"},"3":{"n":"Adrian Smith","p":"Republican","v":"Yea"}},"c":{"Butler County":[[1]],"Cass County":[[1]],"Colfax County":[[1]],"Cuming County":[[1]],"Dodge County":[[1]],"Lancaster County":[[1]],"Madison County":[[1]],"Platte County":[[1]],"Polk County":[[1,"includes Osceola and Shelby"],[3,"includes Stromsburg and Polk"]],"Sarpy County":[[1,"includes Bellevue and Papillion"],[2,"includes Gretna and Springfield"]],"Seward County":[[1]],"Stanton County":[[1]],"Douglas County":[[2]],"Saunders County":[[2]],"Adams County":[[3]],"Antelope County":[[3]],"Arthur County":[[3]],"Banner County":[[3]],"Blaine County":[[3]],"Boone County":[[3]],"Box Butte County":[[3]],"Boyd County":[[3]],"Brown County":[[3]],"Buffalo County":[[3]],"Burt County":[[3]],"Cedar County":[[3]],"Chase County":[[3]],"Cherry County":[[3]],"Cheyenne County":[[3]],"Clay County":[[3]],"Custer County":[[3]],"Dakota County":[[3]],"Dawes County":[[3]],"Dawson County":[[3]],"Deuel County":[[3]],"Dixon County":[[3]],"Dundy County":[[3]],"Fillmore County":[[3]],"Franklin County":[[3]],"Frontier County":[[3]],"Furnas County":[[3]],"Gage County":[[3]],"Garden County":[[3]],"Garfield County":[[3]],"Gosper County":[[3]],"Grant County":[[3]],"Greeley County":[[3]],"Hall County":[[3]],"Hamilton County":[[3]],"Harlan County":[[3]],"Hayes County":[[3]],"Hitchcock County":[[3]],"Holt County":[[3]],"Hooker County":[[3]],"Howard County":[[3]],"Jefferson County":[[3]],"Johnson County":[[3]],"Kearney County":[[3]],"Keith County":[[3]],"Keya Paha County":[[3]],"Kimball County":[[3]],"Knox County":[[3]],"Lincoln County":[[3]],"Logan County":[[3]],"Loup County":[[3]],"McPherson County":[[3]],"Merrick County":[[3]],"Morrill County":[[3]],"Nance County":[[3]],"Nemaha County":[[3]],"Nuckolls County":[[3]],"Otoe County":[[3]],"Pawnee County":[[3]],"Perkins County":[[3]],"Phelps County":[[3]],"Pierce County":[[3]],"Red Willow County":[[3]],"Richardson County":[[3]],"Rock County":[[3]],"Saline County":[[3]],"Scotts Bluff County":[[3]],"Sheridan County":[[3]],"Sherman County":[[3]],"Sioux County":[[3]],"Thayer County":[[3]],"Thomas County":[[3]],"Thurston County":[[3]],"Valley County":[[3]],"Washington County":[[3]],"Wayne County":[[3]],"Webster County":[[3]],"Wheeler County":[[3]],"York County":[[3]]}},"Nevada":{"r":{"1":{"n":"Dina Titus","p":"Democrat","v":"Nay"},"2":{"n":"Mark E. Amodei","p":"Republican","v":"Nay","cs":[["case-002.html","Named in Case 002 — $1.1B for Public Broadcasting"]]},"3":{"n":"Susie Lee","p":"Democrat","v":"Nay"},"4":{"n":"Steven Horsford","p":"Democrat","v":"Nay"}},"c":{"Clark County":[[1,"includes Henderson and Boulder City"],[3,"anchored by Las Vegas"],[4,"includes Las Vegas and North Las Vegas"]],"Churchill County":[[2,"includes Fallon"],[4,"anchored by Las Vegas"]],"Douglas County":[[2]],"Elko County":[[2]],"Eureka County":[[2]],"Humboldt County":[[2]],"Lander County":[[2]],"Lincoln County":[[4]],"Lyon County":[[2,"includes Fernley and Yerington"],[4,"anchored by Las Vegas"]],"Pershing County":[[2]],"Storey County":[[2]],"Washoe County":[[2]],"White Pine County":[[2]],"Carson City":[[2]],"Esmeralda County":[[4]],"Mineral County":[[4]],"Nye County":[[4]]}},"New Hampshire":{"r":{"1":{"n":"Chris Pappas","p":"Democrat","v":"Nay"},"2":{"n":"Maggie Goodlander","p":"Democrat","v":"Nay"}},"c":{"Belknap County":[[1,"includes Laconia"],[2,"anchored by Nashua"]],"Carroll County":[[1,"anchored by Manchester"],[2,"anchored by Nashua"]],"Hillsborough County":[[1,"includes Manchester"],[2,"includes Nashua"]],"Merrimack County":[[1,"anchored by Manchester"],[2,"includes Concord and Franklin"]],"Rockingham County":[[1,"includes Portsmouth"],[2,"anchored by Nashua"]],"Strafford County":[[1]],"Cheshire County":[[2]],"Coos County":[[2]],"Grafton County":[[2]],"Sullivan County":[[2]]}},"New Jersey":{"r":{"1":{"n":"Donald Norcross","p":"Democrat","v":"Not Voting"},"2":{"n":"Jefferson Van Drew","p":"Republican","v":"Yea"},"3":{"n":"Herbert C. Conaway, Jr.","p":"Democrat","v":"Nay"},"4":{"n":"Christopher H. Smith","p":"Republican","v":"Yea"},"5":{"n":"Josh Gottheimer","p":"Democrat","v":"Nay"},"6":{"n":"Frank Pallone, Jr.","p":"Democrat","v":"Nay"},"7":{"n":"Thomas H. Kean, Jr.","p":"Republican","v":"Yea"},"8":{"n":"Robert Menendez","p":"Democrat","v":"Nay"},"9":{"n":"Nellie Pou","p":"Democrat","v":"Nay"},"10":{"n":"LaMonica McIver","p":"Democrat","v":"Nay"},"11":{"n":"Mikie Sherrill","p":"Democrat","v":"Nay","now":"Analilia Mejia","np":"Democrat"},"12":{"n":"Bonnie Watson Coleman","p":"Democrat","v":"Nay"}},"c":{"Burlington County":[[1,"includes Palmyra"],[3,"includes Burlington and Medford Lakes"]],"Camden County":[[1]],"Gloucester County":[[1,"includes Glassboro and Woodbury"],[2,"includes Clayton and Swedesboro"]],"Atlantic County":[[2]],"Cape May County":[[2]],"Cumberland County":[[2]],"Ocean County":[[2,"includes Tuckerton and Surf City"],[4,"includes Point Pleasant and Beachwood"]],"Salem County":[[2]],"Mercer County":[[3,"includes Hightstown"],[12,"includes Trenton and Princeton"]],"Monmouth County":[[3,"includes Freehold and Englishtown"],[4,"includes Tinton Falls and Eatontown"],[6,"includes Long Branch and Asbury Park"]],"Bergen County":[[5,"includes Hackensack and Fort Lee"],[9,"includes Garfield and Lodi"]],"Passaic County":[[5,"includes Ringwood and Wanaque"],[9,"includes Paterson and Clifton"],[11,"includes Woodland Park and Totowa"]],"Sussex County":[[5,"includes Newton and Franklin"],[7,"includes Hopatcong and Stanhope"]],"Middlesex County":[[6,"includes Perth Amboy and New Brunswick"],[12,"includes South River and Middlesex"]],"Hunterdon County":[[7]],"Morris County":[[7,"includes Wharton and Mount Arlington"],[11,"includes Morristown and Dover"]],"Somerset County":[[7,"includes Somerville and Bernardsville"],[12,"includes North Plainfield and Bound Brook"]],"Union County":[[7,"includes Linden and Westfield"],[8,"includes Elizabeth"],[10,"includes Roselle and Roselle Park"],[12,"includes Plainfield"]],"Warren County":[[7]],"Essex County":[[8,"anchored by Jersey City"],[10,"includes Newark and East Orange"],[11,"includes Glen Ridge and North Caldwell"]],"Hudson County":[[8,"includes Jersey City and Bayonne"],[9,"includes Secaucus"],[10,"anchored by Newark"]]}},"New Mexico":{"r":{"1":{"n":"Melanie A. Stansbury","p":"Democrat","v":"Nay"},"2":{"n":"Gabe Vasquez","p":"Democrat","v":"Nay"},"3":{"n":"Teresa Leger Fernandez","p":"Democrat","v":"Nay"}},"c":{"Bernalillo County":[[1,"includes Albuquerque and Los Ranchos de Albuquerque"],[2,"anchored by Las Cruces"]],"Chaves County":[[1,"anchored by Albuquerque"],[2,"anchored by Las Cruces"],[3,"includes Roswell and Dexter"]],"De Baca County":[[1]],"Guadalupe County":[[1]],"Lincoln County":[[1]],"Otero County":[[1,"anchored by Albuquerque"],[2,"includes Alamogordo and Tularosa"]],"Sandoval County":[[1,"includes Rio Rancho and Bernalillo"],[3,"includes Cuba and Jemez Springs"]],"Santa Fe County":[[1,"includes Edgewood"],[3,"includes Santa Fe and Española"]],"Torrance County":[[1]],"Valencia County":[[1,"includes Rio Communities and Bosque Farms"],[2,"includes Los Lunas and Belen"]],"Catron County":[[2]],"Cibola County":[[2]],"Doña Ana County":[[2]],"Eddy County":[[2,"includes Carlsbad and Loving"],[3,"includes Artesia"]],"Grant County":[[2]],"Hidalgo County":[[2]],"Lea County":[[2,"includes Eunice and Jal"],[3,"includes Hobbs and Lovington"]],"Luna County":[[2]],"McKinley County":[[2,"anchored by Las Cruces"],[3,"includes Gallup"]],"Sierra County":[[2]],"Socorro County":[[2]],"Colfax County":[[3]],"Curry County":[[3]],"Harding County":[[3]],"Los Alamos County":[[3]],"Mora County":[[3]],"Quay County":[[3]],"Rio Arriba County":[[3]],"Roosevelt County":[[3]],"San Juan County":[[3]],"San Miguel County":[[3]],"Taos County":[[3]],"Union County":[[3]]}},"New York":{"r":{"1":{"n":"Nick LaLota","p":"Republican","v":"Yea"},"2":{"n":"Andrew R. Garbarino","p":"Republican","v":"Yea"},"3":{"n":"Thomas R. Suozzi","p":"Democrat","v":"Nay"},"4":{"n":"Laura Gillen","p":"Democrat","v":"Nay"},"5":{"n":"Gregory W. Meeks","p":"Democrat","v":"Nay"},"6":{"n":"Grace Meng","p":"Democrat","v":"Nay"},"7":{"n":"Nydia M. Velázquez","p":"Democrat","v":"Nay"},"8":{"n":"Hakeem S. Jeffries","p":"Democrat","v":"Nay"},"9":{"n":"Yvette D. Clarke","p":"Democrat","v":"Nay"},"10":{"n":"Daniel S. Goldman","p":"Democrat","v":"Nay","cs":[["case-002.html","Named in Case 002 — $1.1B for Public Broadcasting"]]},"11":{"n":"Nicole Malliotakis","p":"Republican","v":"Nay"},"12":{"n":"Jerrold Nadler","p":"Democrat","v":"Nay"},"13":{"n":"Adriano Espaillat","p":"Democrat","v":"Nay"},"14":{"n":"Alexandria Ocasio-Cortez","p":"Democrat","v":"Nay"},"15":{"n":"Ritchie Torres","p":"Democrat","v":"Nay"},"16":{"n":"George Latimer","p":"Democrat","v":"Nay"},"17":{"n":"Michael Lawler","p":"Republican","v":"Yea"},"18":{"n":"Patrick Ryan","p":"Democrat","v":"Nay"},"19":{"n":"Josh Riley","p":"Democrat","v":"Nay"},"20":{"n":"Paul Tonko","p":"Democrat","v":"Nay"},"21":{"n":"Elise M. Stefanik","p":"Republican","v":"Yea"},"22":{"n":"John W. Mannion","p":"Democrat","v":"Nay"},"23":{"n":"Nicholas A. Langworthy","p":"Republican","v":"Yea"},"24":{"n":"Claudia Tenney","p":"Republican","v":"Yea"},"25":{"n":"Joseph D. Morelle","p":"Democrat","v":"Nay"},"26":{"n":"Timothy M. Kennedy","p":"Democrat","v":"Nay"}},"c":{"Suffolk County":[[1,"includes Lake Grove and Port Jefferson"],[2,"includes Lindenhurst and Patchogue"],[3,"includes Lloyd Harbor and Huntington Bay"]],"Nassau County":[[2,"includes Massapequa Park"],[3,"includes Glen Cove and Mineola"],[4,"includes Hempstead and Freeport"]],"Queens County":[[3,"anchored by Glen Cove"],[5,"anchored by New York City"],[6,"anchored by New York City"],[7,"anchored by New York City"],[14,"anchored by New York City"]],"Kings County":[[7,"anchored by New York City"],[8,"anchored by New York City"],[9,"anchored by New York City"],[10,"anchored by New York City"],[11,"includes New York"]],"New York County":[[10,"anchored by New York City"],[12,"anchored by New York City"],[13,"anchored by New York City"]],"Richmond County":[[11]],"Bronx County":[[13,"anchored by New York City"],[14,"anchored by New York City"],[15,"anchored by New York City"],[16,"anchored by Yonkers"]],"Westchester County":[[16,"includes Yonkers and New Rochelle"],[17,"includes Ossining and Peekskill"]],"Dutchess County":[[17,"includes Pawling"],[18,"includes Poughkeepsie and Beacon"]],"Putnam County":[[17]],"Rockland County":[[17]],"Orange County":[[18]],"Ulster County":[[18,"includes Kingston and New Paltz"],[19,"includes Ellenville"]],"Broome County":[[19]],"Chenango County":[[19]],"Columbia County":[[19]],"Cortland County":[[19,"includes Marathon"],[22,"includes Cortland and Homer"]],"Delaware County":[[19]],"Greene County":[[19]],"Otsego County":[[19]],"Rensselaer County":[[19,"includes Castleton-on-Hudson and Nassau"],[20,"includes Troy and Rensselaer"]],"Sullivan County":[[19]],"Tompkins County":[[19]],"Albany County":[[20]],"Montgomery County":[[20,"includes Amsterdam and Hagaman"],[21,"includes Canajoharie and Fort Plain"]],"Saratoga County":[[20,"includes Saratoga Springs and Mechanicville"],[21,"includes South Glens Falls and Corinth"]],"Schenectady County":[[20]],"Clinton County":[[21]],"Essex County":[[21]],"Franklin County":[[21]],"Fulton County":[[21]],"Hamilton County":[[21]],"Herkimer County":[[21]],"Jefferson County":[[21,"includes Carthage and Philadelphia"],[24,"includes Watertown and West Carthage"]],"Lewis County":[[21]],"Oneida County":[[21,"includes Rome and Camden"],[22,"includes Utica and Whitesboro"]],"St. Lawrence County":[[21]],"Schoharie County":[[21]],"Warren County":[[21]],"Washington County":[[21]],"Cayuga County":[[22,"includes Auburn and Moravia"],[24,"includes Weedsport and Port Byron"]],"Madison County":[[22]],"Onondaga County":[[22]],"Allegany County":[[23]],"Cattaraugus County":[[23]],"Chautauqua County":[[23]],"Chemung County":[[23]],"Erie County":[[23,"includes Lancaster and Hamburg"],[26,"includes Buffalo and Lackawanna"]],"Niagara County":[[23,"anchored by Jamestown"],[24,"includes Lockport and Lewiston"],[26,"includes Niagara Falls and North Tonawanda"]],"Schuyler County":[[23,"includes Watkins Glen and Montour Falls"],[24,"includes Burdett"]],"Steuben County":[[23,"includes Corning and Hornell"],[24,"includes Wayland and Avoca"]],"Tioga County":[[23]],"Genesee County":[[24]],"Livingston County":[[24]],"Ontario County":[[24,"includes Geneva and Canandaigua"],[25,"includes Victor"]],"Orleans County":[[24]],"Oswego County":[[24]],"Seneca County":[[24]],"Wayne County":[[24]],"Wyoming County":[[24]],"Yates County":[[24]],"Monroe County":[[25]]}},"North Carolina":{"r":{"1":{"n":"Donald G. Davis","p":"Democrat","v":"Nay"},"2":{"n":"Deborah K. Ross","p":"Democrat","v":"Nay"},"3":{"n":"Gregory F. Murphy","p":"Republican","v":"Yea"},"4":{"n":"Valerie P. Foushee","p":"Democrat","v":"Nay"},"5":{"n":"Virginia Foxx","p":"Republican","v":"Yea"},"6":{"n":"Addison P. McDowell","p":"Republican","v":"Yea"},"7":{"n":"David Rouzer","p":"Republican","v":"Yea"},"8":{"n":"Mark Harris","p":"Republican","v":"Yea"},"9":{"n":"Richard Hudson","p":"Republican","v":"Yea"},"10":{"n":"Pat Harrigan","p":"Republican","v":"Yea"},"11":{"n":"Chuck Edwards","p":"Republican","v":"Yea"},"12":{"n":"Alma S. Adams","p":"Democrat","v":"Nay"},"13":{"n":"Brad Knott","p":"Republican","v":"Yea"},"14":{"n":"Tim Moore","p":"Republican","v":"Yea"}},"c":{"Bertie County":[[1]],"Camden County":[[1]],"Chowan County":[[1]],"Currituck County":[[1]],"Edgecombe County":[[1]],"Gates County":[[1]],"Granville County":[[1,"includes Oxford"],[13,"includes Butner and Creedmoor"]],"Greene County":[[1]],"Halifax County":[[1]],"Hertford County":[[1]],"Lenoir County":[[1]],"Martin County":[[1]],"Nash County":[[1]],"Northampton County":[[1]],"Pasquotank County":[[1]],"Perquimans County":[[1]],"Tyrrell County":[[1]],"Vance County":[[1]],"Warren County":[[1]],"Washington County":[[1]],"Wayne County":[[1]],"Wilson County":[[1]],"Wake County":[[2,"includes Raleigh and Cary"],[4,"includes Apex and Holly Springs"],[13,"includes Fuquay-Varina and Angier"]],"Beaufort County":[[3]],"Carteret County":[[3]],"Craven County":[[3]],"Dare County":[[3]],"Duplin County":[[3]],"Hyde County":[[3]],"Jones County":[[3]],"Onslow County":[[3]],"Pamlico County":[[3]],"Pitt County":[[3]],"Sampson County":[[3,"includes Clinton and Roseboro"],[7,"includes Autryville and Falcon"]],"Chatham County":[[4,"includes Pittsboro and Apex"],[9,"includes Siler City and Goldston"]],"Durham County":[[4]],"Orange County":[[4]],"Alexander County":[[5]],"Alleghany County":[[5]],"Ashe County":[[5]],"Caldwell County":[[5]],"Guilford County":[[5,"includes Greensboro and Summerfield"],[6,"includes High Point and Kernersville"],[9,"includes Pleasant Garden and Gibsonville"]],"Rockingham County":[[5]],"Stokes County":[[5]],"Surry County":[[5]],"Watauga County":[[5]],"Wilkes County":[[5]],"Cabarrus County":[[6,"includes Kannapolis"],[8,"includes Concord and Harrisburg"]],"Davidson County":[[6]],"Davie County":[[6]],"Forsyth County":[[6,"includes Kernersville and Clemmons"],[10,"includes Winston-Salem and Lewisville"]],"Rowan County":[[6]],"Bladen County":[[7]],"Brunswick County":[[7]],"Columbus County":[[7]],"Cumberland County":[[7,"includes Hope Mills and Eastover"],[9,"includes Fayetteville and Spring Lake"]],"New Hanover County":[[7]],"Pender County":[[7]],"Robeson County":[[7,"includes St. Pauls and Parkton"],[8,"includes Lumberton and Red Springs"]],"Anson County":[[8]],"Mecklenburg County":[[8,"includes Matthews and Mint Hill"],[12,"includes Charlotte"],[14,"includes Huntersville and Cornelius"]],"Montgomery County":[[8]],"Richmond County":[[8]],"Scotland County":[[8]],"Stanly County":[[8]],"Union County":[[8]],"Alamance County":[[9]],"Hoke County":[[9]],"Moore County":[[9]],"Randolph County":[[9]],"Catawba County":[[10]],"Iredell County":[[10]],"Lincoln County":[[10]],"Yadkin County":[[10]],"Avery County":[[11]],"Buncombe County":[[11]],"Cherokee County":[[11]],"Clay County":[[11]],"Graham County":[[11]],"Haywood County":[[11]],"Henderson County":[[11]],"Jackson County":[[11]],"McDowell County":[[11]],"Macon County":[[11]],"Madison County":[[11]],"Mitchell County":[[11]],"Polk County":[[11,"includes Saluda"],[14,"includes Tryon and Columbus"]],"Swain County":[[11]],"Transylvania County":[[11]],"Yancey County":[[11]],"Caswell County":[[13]],"Franklin County":[[13]],"Harnett County":[[13]],"Johnston County":[[13]],"Lee County":[[13]],"Person County":[[13]],"Burke County":[[14]],"Cleveland County":[[14]],"Gaston County":[[14]],"Rutherford County":[[14]]}},"North Dakota":{"r":{"0":{"n":"Julie Fedorchak","p":"Republican","v":"Yea"}},"al":1},"Ohio":{"r":{"1":{"n":"Greg Landsman","p":"Democrat","v":"Nay"},"2":{"n":"David J. Taylor","p":"Republican","v":"Yea"},"3":{"n":"Joyce Beatty","p":"Democrat","v":"Not Voting"},"4":{"n":"Jim Jordan","p":"Republican","v":"Yea"},"5":{"n":"Robert E. Latta","p":"Republican","v":"Yea"},"6":{"n":"Michael A. Rulli","p":"Republican","v":"Yea"},"7":{"n":"Max L. Miller","p":"Republican","v":"Yea"},"8":{"n":"Warren Davidson","p":"Republican","v":"Yea"},"9":{"n":"Marcy Kaptur","p":"Democrat","v":"Nay"},"10":{"n":"Michael R. Turner","p":"Republican","v":"Nay"},"11":{"n":"Shontel M. Brown","p":"Democrat","v":"Nay"},"12":{"n":"Troy Balderson","p":"Republican","v":"Yea"},"13":{"n":"Emilia Strong Sykes","p":"Democrat","v":"Nay"},"14":{"n":"David P. Joyce","p":"Republican","v":"Yea"},"15":{"n":"Mike Carey","p":"Republican","v":"Yea"}},"c":{"Hamilton County":[[1,"includes Cincinnati and Norwood"],[8,"includes Forest Park and Harrison"]],"Warren County":[[1]],"Adams County":[[2]],"Brown County":[[2]],"Clermont County":[[2]],"Clinton County":[[2]],"Fayette County":[[2,"includes New Holland"],[15,"includes Washington Court House and Jeffersonville"]],"Gallia County":[[2]],"Highland County":[[2]],"Hocking County":[[2]],"Jackson County":[[2]],"Lawrence County":[[2]],"Meigs County":[[2]],"Pickaway County":[[2]],"Pike County":[[2]],"Ross County":[[2]],"Scioto County":[[2]],"Vinton County":[[2]],"Franklin County":[[3,"includes Columbus and Upper Arlington"],[15,"includes Grove City and Dublin"]],"Allen County":[[4]],"Ashland County":[[4]],"Auglaize County":[[4]],"Champaign County":[[4]],"Delaware County":[[4,"includes Delaware and Powell"],[12,"includes Sunbury and Galena"]],"Hardin County":[[4]],"Logan County":[[4]],"Marion County":[[4]],"Morrow County":[[4]],"Richland County":[[4]],"Shelby County":[[4,"includes Fort Loramie and Anna"],[15,"includes Sidney and Russia"]],"Union County":[[4]],"Wyandot County":[[4,"includes Kirby and Marseilles"],[5,"includes Upper Sandusky and Carey"]],"Crawford County":[[5]],"Hancock County":[[5]],"Henry County":[[5]],"Huron County":[[5]],"Lorain County":[[5]],"Mercer County":[[5]],"Paulding County":[[5]],"Putnam County":[[5]],"Seneca County":[[5]],"Van Wert County":[[5]],"Wood County":[[5,"includes Bowling Green and North Baltimore"],[9,"includes Perrysburg and Rossford"]],"Belmont County":[[6]],"Carroll County":[[6]],"Columbiana County":[[6]],"Harrison County":[[6]],"Jefferson County":[[6]],"Mahoning County":[[6]],"Monroe County":[[6]],"Noble County":[[6]],"Stark County":[[6,"includes Alliance and Louisville"],[13,"includes Canton and Massillon"]],"Tuscarawas County":[[6,"includes New Philadelphia and Dover"],[12,"includes Newcomerstown and Strasburg"]],"Washington County":[[6]],"Cuyahoga County":[[7,"includes Parma and Strongsville"],[11,"includes Cleveland and Lakewood"]],"Holmes County":[[7,"includes Holmesville and Nashville"],[12,"includes Millersburg and Killbuck"]],"Medina County":[[7]],"Wayne County":[[7]],"Butler County":[[8]],"Darke County":[[8]],"Miami County":[[8,"includes West Milton and Pleasant Hill"],[15,"includes Troy and Piqua"]],"Preble County":[[8]],"Defiance County":[[9]],"Erie County":[[9]],"Fulton County":[[9]],"Lucas County":[[9]],"Ottawa County":[[9]],"Sandusky County":[[9]],"Williams County":[[9]],"Clark County":[[10,"includes Springfield and Enon"],[15,"includes New Carlisle and South Charleston"]],"Greene County":[[10]],"Montgomery County":[[10]],"Athens County":[[12]],"Coshocton County":[[12]],"Fairfield County":[[12]],"Guernsey County":[[12]],"Knox County":[[12]],"Licking County":[[12]],"Morgan County":[[12]],"Muskingum County":[[12]],"Perry County":[[12]],"Portage County":[[13,"includes Mogadore and Tallmadge"],[14,"includes Kent and Streetsboro"]],"Summit County":[[13]],"Ashtabula County":[[14]],"Geauga County":[[14]],"Lake County":[[14]],"Trumbull County":[[14]],"Madison County":[[15]]}},"Oklahoma":{"r":{"1":{"n":"Kevin Hern","p":"Republican","v":"Yea","now":"Mark Tedford","np":"Republican"},"2":{"n":"Josh Brecheen","p":"Republican","v":"Yea"},"3":{"n":"Frank D. Lucas","p":"Republican","v":"Yea"},"4":{"n":"Tom Cole","p":"Republican","v":"Yea","cs":[["case-002.html","Named in Case 002 — $1.1B for Public Broadcasting"]]},"5":{"n":"Stephanie I. Bice","p":"Republican","v":"Yea"}},"c":{"Creek County":[[1,"includes Sapulpa and Kiefer"],[3,"includes Bristow and Mannford"]],"Rogers County":[[1,"includes Catoosa and Owasso"],[2,"includes Claremore and Verdigris"]],"Tulsa County":[[1]],"Wagoner County":[[1,"includes Broken Arrow and Coweta"],[2,"includes Wagoner and Okay"]],"Adair County":[[2]],"Atoka County":[[2]],"Bryan County":[[2]],"Cherokee County":[[2]],"Choctaw County":[[2]],"Coal County":[[2]],"Craig County":[[2]],"Delaware County":[[2]],"Haskell County":[[2]],"Hughes County":[[2]],"Johnston County":[[2]],"Latimer County":[[2]],"Le Flore County":[[2]],"McCurtain County":[[2]],"McIntosh County":[[2]],"Marshall County":[[2]],"Mayes County":[[2]],"Muskogee County":[[2]],"Nowata County":[[2]],"Okfuskee County":[[2]],"Okmulgee County":[[2]],"Ottawa County":[[2]],"Pittsburg County":[[2]],"Pushmataha County":[[2]],"Sequoyah County":[[2]],"Washington County":[[2]],"Alfalfa County":[[3]],"Beaver County":[[3]],"Beckham County":[[3]],"Blaine County":[[3]],"Caddo County":[[3]],"Canadian County":[[3,"includes Mustang and El Reno"],[5,"includes Oklahoma City and Yukon"]],"Cimarron County":[[3]],"Custer County":[[3]],"Dewey County":[[3]],"Ellis County":[[3]],"Garfield County":[[3]],"Grant County":[[3]],"Greer County":[[3]],"Harmon County":[[3]],"Harper County":[[3]],"Jackson County":[[3]],"Kay County":[[3]],"Kingfisher County":[[3]],"Kiowa County":[[3]],"Logan County":[[3,"includes Crescent and Cashion"],[5,"includes Guthrie and Langston"]],"Major County":[[3]],"Noble County":[[3]],"Oklahoma County":[[3,"includes Valley Brook"],[4,"includes Midwest City and Del City"],[5,"includes Oklahoma City and Edmond"]],"Osage County":[[3]],"Pawnee County":[[3]],"Payne County":[[3]],"Roger Mills County":[[3]],"Texas County":[[3]],"Washita County":[[3]],"Woods County":[[3]],"Woodward County":[[3]],"Carter County":[[4]],"Cleveland County":[[4]],"Comanche County":[[4]],"Cotton County":[[4]],"Garvin County":[[4]],"Grady County":[[4]],"Jefferson County":[[4]],"Love County":[[4]],"McClain County":[[4]],"Murray County":[[4]],"Pontotoc County":[[4]],"Stephens County":[[4]],"Tillman County":[[4]],"Lincoln County":[[5]],"Pottawatomie County":[[5]],"Seminole County":[[5]]}},"Oregon":{"r":{"1":{"n":"Suzanne Bonamici","p":"Democrat","v":"Nay"},"2":{"n":"Cliff Bentz","p":"Republican","v":"Yea"},"3":{"n":"Maxine Dexter","p":"Democrat","v":"Nay"},"4":{"n":"Val T. Hoyle","p":"Democrat","v":"Nay"},"5":{"n":"Janelle S. Bynum","p":"Democrat","v":"Nay"},"6":{"n":"Andrea Salinas","p":"Democrat","v":"Nay"}},"c":{"Clatsop County":[[1]],"Columbia County":[[1]],"Multnomah County":[[1,"anchored by Hillsboro"],[3,"includes Portland and Gresham"],[5,"includes Lake Oswego and Milwaukie"]],"Tillamook County":[[1]],"Washington County":[[1,"includes Hillsboro and Beaverton"],[6,"includes Tigard and Tualatin"]],"Baker County":[[2]],"Clackamas County":[[2,"anchored by Medford"],[3,"includes Happy Valley and Sandy"],[5,"includes Lake Oswego and Oregon City"],[6,"includes Wilsonville and Tualatin"]],"Crook County":[[2]],"Curry County":[[4]],"Deschutes County":[[2,"includes La Pine"],[5,"includes Bend and Redmond"]],"Douglas County":[[2,"includes Myrtle Creek and Canyonville"],[4,"includes Roseburg and Sutherlin"]],"Gilliam County":[[2]],"Grant County":[[2]],"Harney County":[[2]],"Jackson County":[[2]],"Jefferson County":[[2,"includes Madras and Culver"],[5,"anchored by Bend"]],"Josephine County":[[2]],"Klamath County":[[2]],"Lake County":[[2]],"Malheur County":[[2]],"Marion County":[[2,"anchored by Medford"],[5,"includes Silverton and Stayton"],[6,"includes Salem and Keizer"]],"Morrow County":[[2]],"Sherman County":[[2]],"Umatilla County":[[2]],"Union County":[[2]],"Wallowa County":[[2]],"Wasco County":[[2]],"Wheeler County":[[2]],"Hood River County":[[3]],"Benton County":[[4,"includes Corvallis and Philomath"],[5,"includes Albany"]],"Coos County":[[4]],"Lane County":[[4]],"Lincoln County":[[4]],"Linn County":[[5]],"Polk County":[[6]],"Yamhill County":[[6]]}},"Pennsylvania":{"r":{"1":{"n":"Brian K. Fitzpatrick","p":"Republican","v":"Nay"},"2":{"n":"Brendan F. Boyle","p":"Democrat","v":"Nay"},"3":{"n":"Dwight Evans","p":"Democrat","v":"Nay"},"4":{"n":"Madeleine Dean","p":"Democrat","v":"Nay"},"5":{"n":"Mary Gay Scanlon","p":"Democrat","v":"Nay"},"6":{"n":"Chrissy Houlahan","p":"Democrat","v":"Nay"},"7":{"n":"Ryan Mackenzie","p":"Republican","v":"Yea"},"8":{"n":"Robert P. Bresnahan, Jr.","p":"Republican","v":"Yea"},"9":{"n":"Daniel Meuser","p":"Republican","v":"Yea"},"10":{"n":"Scott Perry","p":"Republican","v":"Yea"},"11":{"n":"Lloyd Smucker","p":"Republican","v":"Yea"},"12":{"n":"Summer L. Lee","p":"Democrat","v":"Nay"},"13":{"n":"John Joyce","p":"Republican","v":"Yea"},"14":{"n":"Guy Reschenthaler","p":"Republican","v":"Yea"},"15":{"n":"Glenn Thompson","p":"Republican","v":"Yea"},"16":{"n":"Mike Kelly","p":"Republican","v":"Yea"},"17":{"n":"Christopher R. Deluzio","p":"Democrat","v":"Nay"}},"c":{"Bucks County":[[1]],"Montgomery County":[[1,"includes Souderton and Pennsburg"],[4,"includes Pottstown and Lansdale"],[5,"includes Norristown and Bridgeport"]],"Philadelphia County":[[2,"includes Philadelphia"],[3,"anchored by Philadelphia"],[5,"anchored by Norristown"]],"Berks County":[[4,"includes Boyertown and Laureldale"],[6,"includes Reading and Wyomissing"],[9,"includes Hamburg and Womelsdorf"]],"Chester County":[[6]],"Delaware County":[[5]],"Carbon County":[[7]],"Lehigh County":[[7]],"Monroe County":[[7,"anchored by Allentown"],[8,"includes East Stroudsburg and Stroudsburg"]],"Northampton County":[[7]],"Lackawanna County":[[8]],"Luzerne County":[[8,"includes Wilkes-Barre and Hazleton"],[9,"includes Dallas and Conyngham"]],"Pike County":[[8]],"Wayne County":[[8]],"Bradford County":[[9]],"Columbia County":[[9]],"Lebanon County":[[9]],"Lycoming County":[[9,"includes Williamsport and Montoursville"],[15,"includes South Williamsport and Jersey Shore"]],"Montour County":[[9]],"Northumberland County":[[9]],"Schuylkill County":[[9]],"Sullivan County":[[9]],"Susquehanna County":[[9]],"Wyoming County":[[9]],"Cumberland County":[[10,"includes Carlisle and Mechanicsburg"],[13,"includes Shippensburg and Newburg"]],"Dauphin County":[[10]],"York County":[[10,"includes York and West York"],[11,"includes Hanover and Red Lion"]],"Lancaster County":[[11]],"Allegheny County":[[12,"includes Pittsburgh and Bethel Park"],[17,"includes Franklin Park and Wilkinsburg"]],"Westmoreland County":[[12,"includes Murrysville and Jeannette"],[14,"includes Greensburg and New Kensington"]],"Adams County":[[13]],"Bedford County":[[13]],"Blair County":[[13]],"Cambria County":[[13]],"Franklin County":[[13]],"Fulton County":[[13]],"Huntingdon County":[[13]],"Juniata County":[[13]],"Mifflin County":[[13]],"Perry County":[[13]],"Somerset County":[[13,"anchored by Altoona"],[14,"includes Somerset and Windber"]],"Fayette County":[[14]],"Greene County":[[14]],"Indiana County":[[14,"includes Indiana and Blairsville"],[15,"includes Marion Center and Glen Campbell"]],"Washington County":[[14]],"Armstrong County":[[15]],"Cameron County":[[15]],"Centre County":[[15]],"Clarion County":[[15]],"Clearfield County":[[15]],"Clinton County":[[15]],"Elk County":[[15]],"Forest County":[[15]],"Jefferson County":[[15]],"McKean County":[[15]],"Potter County":[[15]],"Snyder County":[[15]],"Tioga County":[[15]],"Union County":[[15]],"Venango County":[[15,"includes Oil City and Pleasantville"],[16,"includes Franklin and Sugarcreek"]],"Warren County":[[15]],"Butler County":[[16]],"Crawford County":[[16]],"Erie County":[[16]],"Lawrence County":[[16]],"Mercer County":[[16]],"Beaver County":[[17]]}},"Rhode Island":{"r":{"1":{"n":"Gabe Amo","p":"Democrat","v":"Nay"},"2":{"n":"Seth Magaziner","p":"Democrat","v":"Nay"}},"c":{"Bristol County":[[1]],"Newport County":[[1]],"Providence County":[[1,"includes Providence and Pawtucket"],[2,"includes Cranston"]],"Kent County":[[2]],"Washington County":[[2]]}},"South Carolina":{"r":{"1":{"n":"Nancy Mace","p":"Republican","v":"Yea"},"2":{"n":"Joe Wilson","p":"Republican","v":"Yea"},"3":{"n":"Sheri Biggs","p":"Republican","v":"Yea"},"4":{"n":"William R. Timmons IV","p":"Republican","v":"Yea"},"5":{"n":"Ralph Norman","p":"Republican","v":"Yea"},"6":{"n":"James E. Clyburn","p":"Democrat","v":"Nay"},"7":{"n":"Russell Fry","p":"Republican","v":"Yea"}},"c":{"Beaufort County":[[1]],"Berkeley County":[[1]],"Charleston County":[[1,"includes Charleston and Mount Pleasant"],[6,"includes North Charleston and Hollywood"]],"Colleton County":[[1,"includes Edisto Beach"],[6,"includes Walterboro and Cottageville"]],"Dorchester County":[[1,"includes Summerville"],[6,"includes North Charleston and St. George"]],"Jasper County":[[1,"anchored by Charleston"],[6,"includes Hardeeville and Ridgeland"]],"Aiken County":[[2]],"Barnwell County":[[2]],"Lexington County":[[2]],"Orangeburg County":[[2,"includes North and Springfield"],[6,"includes Orangeburg and Holly Hill"]],"Richland County":[[2,"includes Columbia and Forest Acres"],[6,"includes Eastover"]],"Abbeville County":[[3]],"Anderson County":[[3]],"Edgefield County":[[3]],"Greenville County":[[3,"includes Fountain Inn"],[4,"includes Greenville and Greer"]],"Greenwood County":[[3]],"Laurens County":[[3]],"McCormick County":[[3]],"Newberry County":[[3]],"Oconee County":[[3]],"Pickens County":[[3]],"Saluda County":[[3]],"Spartanburg County":[[4,"includes Spartanburg and Greer"],[5,"includes Cowpens and Chesnee"]],"Cherokee County":[[5]],"Chester County":[[5]],"Fairfield County":[[5]],"Kershaw County":[[5]],"Lancaster County":[[5]],"Lee County":[[5]],"Sumter County":[[5,"includes Sumter and Pinewood"],[6,"includes Mayesville"]],"Union County":[[5]],"York County":[[5]],"Allendale County":[[6]],"Bamberg County":[[6]],"Calhoun County":[[6]],"Clarendon County":[[6]],"Florence County":[[6,"includes Lake City"],[7,"includes Florence and Timmonsville"]],"Hampton County":[[6]],"Williamsburg County":[[6]],"Chesterfield County":[[7]],"Darlington County":[[7]],"Dillon County":[[7]],"Georgetown County":[[7]],"Horry County":[[7]],"Marion County":[[7]],"Marlboro County":[[7]]}},"South Dakota":{"r":{"0":{"n":"Dusty Johnson","p":"Republican","v":"Yea"}},"al":1},"Tennessee":{"r":{"1":{"n":"Diana Harshbarger","p":"Republican","v":"Yea"},"2":{"n":"Tim Burchett","p":"Republican","v":"Yea"},"3":{"n":"Charles J. \"Chuck\" Fleischmann","p":"Republican","v":"Yea"},"4":{"n":"Scott DesJarlais","p":"Republican","v":"Yea"},"5":{"n":"Andrew Ogles","p":"Republican","v":"Yea"},"6":{"n":"John W. Rose","p":"Republican","v":"Yea"},"7":{"n":"Mark Green","p":"Republican","v":"Yea","now":"Matt Van Epps","np":"Republican"},"8":{"n":"David Kustoff","p":"Republican","v":"Yea"},"9":{"n":"Steve Cohen","p":"Democrat","v":"Nay"}},"c":{"Carter County":[[1]],"Cocke County":[[1]],"Greene County":[[1]],"Hamblen County":[[1]],"Hancock County":[[1]],"Hawkins County":[[1]],"Jefferson County":[[1,"includes Jefferson City and Dandridge"],[2,"anchored by Knoxville"]],"Johnson County":[[1]],"Sevier County":[[1]],"Sullivan County":[[1]],"Unicoi County":[[1]],"Washington County":[[1]],"Blount County":[[2]],"Campbell County":[[2,"includes Jellico"],[3,"includes La Follette and Jacksboro"]],"Claiborne County":[[2]],"Grainger County":[[2]],"Knox County":[[2]],"Loudon County":[[2]],"Union County":[[2]],"Anderson County":[[3]],"Bradley County":[[3]],"Hamilton County":[[3]],"McMinn County":[[3]],"Monroe County":[[3]],"Morgan County":[[3]],"Polk County":[[3]],"Roane County":[[3]],"Scott County":[[3,"anchored by Chattanooga"],[6,"includes Oneida and Huntsville"]],"Bedford County":[[4]],"Bledsoe County":[[4]],"Coffee County":[[4]],"Franklin County":[[4]],"Giles County":[[4]],"Grundy County":[[4]],"Lawrence County":[[4]],"Lincoln County":[[4]],"Marion County":[[4]],"Meigs County":[[4]],"Moore County":[[4]],"Rhea County":[[4]],"Rutherford County":[[4]],"Sequatchie County":[[4]],"Warren County":[[4,"includes McMinnville and Morrison"],[6,"anchored by Hendersonville"]],"Davidson County":[[5,"includes Forest Hills and Oak Hill"],[6,"includes Goodlettsville"],[7,"includes Nashville-Davidson metropolitan government (balance) and Berry Hill"]],"Lewis County":[[5]],"Marshall County":[[5]],"Maury County":[[5]],"Williamson County":[[5,"includes Brentwood and Spring Hill"],[7,"includes Franklin and Fairview"]],"Wilson County":[[5,"includes Mount Juliet and Lebanon"],[6,"includes Watertown"]],"Cannon County":[[6]],"Clay County":[[6]],"Cumberland County":[[6]],"DeKalb County":[[6]],"Fentress County":[[6]],"Jackson County":[[6]],"Macon County":[[6]],"Overton County":[[6]],"Pickett County":[[6]],"Putnam County":[[6]],"Smith County":[[6]],"Sumner County":[[6]],"Trousdale County":[[6]],"Van Buren County":[[6]],"White County":[[6]],"Benton County":[[7,"includes Big Sandy"],[8,"includes Camden"]],"Cheatham County":[[7]],"Decatur County":[[7]],"Dickson County":[[7]],"Hickman County":[[7]],"Houston County":[[7]],"Humphreys County":[[7]],"Montgomery County":[[7]],"Perry County":[[7]],"Robertson County":[[7]],"Stewart County":[[7]],"Wayne County":[[7]],"Carroll County":[[8]],"Chester County":[[8]],"Crockett County":[[8]],"Dyer County":[[8]],"Fayette County":[[8]],"Gibson County":[[8]],"Hardeman County":[[8]],"Hardin County":[[8]],"Haywood County":[[8]],"Henderson County":[[8]],"Henry County":[[8]],"Lake County":[[8]],"Lauderdale County":[[8]],"McNairy County":[[8]],"Madison County":[[8]],"Obion County":[[8]],"Shelby County":[[8,"includes Bartlett and Collierville"],[9,"includes Memphis and Millington"]],"Tipton County":[[8,"includes Atoka and Covington"],[9,"includes Munford and Gilt Edge"]],"Weakley County":[[8]]}},"Texas":{"r":{"1":{"n":"Nathaniel Moran","p":"Republican","v":"Yea"},"2":{"n":"Dan Crenshaw","p":"Republican","v":"Yea"},"3":{"n":"Keith Self","p":"Republican","v":"Yea"},"4":{"n":"Pat Fallon","p":"Republican","v":"Yea"},"5":{"n":"Lance Gooden","p":"Republican","v":"Yea"},"6":{"n":"Jake Ellzey","p":"Republican","v":"Yea","cs":[["case-002.html","Named in Case 002 — $1.1B for Public Broadcasting"]]},"7":{"n":"Lizzie Fletcher","p":"Democrat","v":"Nay"},"8":{"n":"Morgan Luttrell","p":"Republican","v":"Yea"},"9":{"n":"Al Green","p":"Democrat","v":"Nay"},"10":{"n":"Michael T. McCaul","p":"Republican","v":"Yea"},"11":{"n":"August Pfluger","p":"Republican","v":"Yea"},"12":{"n":"Craig A. Goldman","p":"Republican","v":"Yea"},"13":{"n":"Ronny Jackson","p":"Republican","v":"Yea"},"14":{"n":"Randy K. Weber, Sr.","p":"Republican","v":"Yea"},"15":{"n":"Monica De La Cruz","p":"Republican","v":"Yea"},"16":{"n":"Veronica Escobar","p":"Democrat","v":"Nay"},"17":{"n":"Pete Sessions","p":"Republican","v":"Yea"},"18":{"n":"Christian D. Menefee","p":"Democrat","v":"Vacant"},"19":{"n":"Jodey C. Arrington","p":"Republican","v":"Yea","cs":[["case-001.html","Named in Case 001 — $6M for Palestinian Media"]]},"20":{"n":"Joaquin Castro","p":"Democrat","v":"Nay"},"21":{"n":"Chip Roy","p":"Republican","v":"Yea"},"22":{"n":"Troy E. Nehls","p":"Republican","v":"Yea"},"23":{"n":"Tony Gonzales","p":"Republican","v":"Yea","vac":1},"24":{"n":"Beth Van Duyne","p":"Republican","v":"Yea"},"25":{"n":"Roger Williams","p":"Republican","v":"Yea"},"26":{"n":"Brandon Gill","p":"Republican","v":"Yea"},"27":{"n":"Michael Cloud","p":"Republican","v":"Yea"},"28":{"n":"Henry Cuellar","p":"Democrat","v":"Nay"},"29":{"n":"Sylvia R. Garcia","p":"Democrat","v":"Nay"},"30":{"n":"Jasmine Crockett","p":"Democrat","v":"Nay"},"31":{"n":"John R. Carter","p":"Republican","v":"Yea"},"32":{"n":"Julie Johnson","p":"Democrat","v":"Nay"},"33":{"n":"Marc A. Veasey","p":"Democrat","v":"Nay"},"34":{"n":"Vicente Gonzalez","p":"Democrat","v":"Nay"},"35":{"n":"Greg Casar","p":"Democrat","v":"Nay"},"36":{"n":"Brian Babin","p":"Republican","v":"Yea"},"37":{"n":"Lloyd Doggett","p":"Democrat","v":"Nay"},"38":{"n":"Wesley Hunt","p":"Republican","v":"Yea"}},"c":{"Bowie County":[[1,"includes Texarkana and Wake Village"],[4,"includes Hooks and Leary"]],"Camp County":[[1]],"Cass County":[[1]],"Franklin County":[[1]],"Gregg County":[[1]],"Harrison County":[[1]],"Marion County":[[1]],"Morris County":[[1]],"Panola County":[[1]],"Red River County":[[1,"includes Clarksville and Bogata"],[4,"includes Deport"]],"Rusk County":[[1]],"Sabine County":[[1]],"San Augustine County":[[1]],"Shelby County":[[1]],"Smith County":[[1]],"Titus County":[[1]],"Upshur County":[[1,"includes Gilmer and Gladewater"],[5,"includes Ore City"]],"Harris County":[[2,"anchored by Shenandoah"],[7,"includes Bellaire and West University Place"],[8,"anchored by Conroe"],[9,"includes Missouri City and Stafford"],[18,"includes Houston and Humble"],[22,"includes Katy and Pearland"],[29,"includes South Houston and Galena Park"],[36,"includes Pasadena and Baytown"],[38,"includes Tomball and Jersey Village"]],"Montgomery County":[[2,"includes Shenandoah and Oak Ridge North"],[8,"includes Conroe and Willis"]],"Collin County":[[3,"includes McKinney and Allen"],[4,"includes Plano and Frisco"],[32,"includes Richardson"]],"Hunt County":[[3,"includes Greenville and Commerce"],[4,"includes West Tawakoni and Quinlan"]],"Delta County":[[4]],"Denton County":[[4,"includes Frisco and Plano"],[13,"includes Denton and Krum"],[26,"includes Lewisville and Carrollton"]],"Fannin County":[[4]],"Grayson County":[[4]],"Hopkins County":[[4]],"Lamar County":[[4]],"Rains County":[[4]],"Rockwall County":[[4]],"Dallas County":[[5,"includes Garland and Mesquite"],[6,"includes Irving and Ovilla"],[24,"includes Coppell and Farmers Branch"],[30,"includes Dallas and Grand Prairie"],[32,"includes Richardson and Balch Springs"],[33,"includes Cockrell Hill"]],"Henderson County":[[5]],"Kaufman County":[[5]],"Van Zandt County":[[5]],"Wood County":[[5]],"Anderson County":[[6]],"Cherokee County":[[6]],"Ellis County":[[6]],"Freestone County":[[6,"includes Fairfield and Wortham"],[17,"includes Teague and Oakwood"]],"Hill County":[[6]],"Johnson County":[[6,"includes Alvarado and Mansfield"],[25,"includes Burleson and Cleburne"]],"Navarro County":[[6]],"Tarrant County":[[6,"includes Mansfield"],[12,"includes Fort Worth and Haltom City"],[24,"includes North Richland Hills and Euless"],[25,"includes Arlington and Crowley"],[30,"includes Grand Prairie"],[33,"includes Forest Hill and Everman"]],"Fort Bend County":[[7,"anchored by Bellaire"],[9,"includes Missouri City and Stafford"],[22,"includes Sugar Land and Rosenberg"]],"Polk County":[[8]],"San Jacinto County":[[8]],"Walker County":[[8,"includes New Waverly"],[17,"includes Huntsville and Riverside"]],"Brazoria County":[[9,"anchored by Missouri City"],[14,"includes Lake Jackson and Angleton"],[22,"includes Pearland and Alvin"]],"Austin County":[[10]],"Bastrop County":[[10,"includes Bastrop and Elgin"],[27,"anchored by Corpus Christi"]],"Brazos County":[[10]],"Burleson County":[[10]],"Colorado County":[[10]],"Fayette County":[[10]],"Grimes County":[[10]],"Lee County":[[10]],"Madison County":[[10]],"Travis County":[[10,"includes Lakeway and Bee Cave"],[17,"includes Pflugerville"],[21,"anchored by New Braunfels"],[35,"includes Manor and Mustang Ridge"],[37,"includes Austin and West Lake Hills"]],"Waller County":[[10]],"Washington County":[[10]],"Williamson County":[[10,"anchored by College Station"],[17,"includes Coupland and Pflugerville"],[31,"includes Round Rock and Cedar Park"],[37,"includes Austin"]],"Bell County":[[11,"includes Killeen"],[31,"includes Temple and Harker Heights"]],"Brown County":[[11]],"Coke County":[[11]],"Coleman County":[[11]],"Concho County":[[11]],"Ector County":[[11]],"Glasscock County":[[11]],"Irion County":[[11]],"Kimble County":[[11]],"Lampasas County":[[11]],"Llano County":[[11]],"McCulloch County":[[11]],"Mason County":[[11]],"Menard County":[[11]],"Midland County":[[11]],"Mills County":[[11]],"Runnels County":[[11]],"San Saba County":[[11]],"Sterling County":[[11]],"Tom Green County":[[11]],"Parker County":[[12,"includes Weatherford and Aledo"],[25,"includes Willow Park and Dennis"]],"Archer County":[[13]],"Armstrong County":[[13]],"Baylor County":[[13]],"Briscoe County":[[13]],"Carson County":[[13]],"Childress County":[[13]],"Clay County":[[13]],"Collingsworth County":[[13]],"Cottle County":[[13]],"Dallam County":[[13]],"Deaf Smith County":[[13]],"Dickens County":[[13]],"Donley County":[[13]],"Foard County":[[13]],"Gray County":[[13]],"Hall County":[[13]],"Hansford County":[[13]],"Hardeman County":[[13]],"Hartley County":[[13]],"Hemphill County":[[13]],"Hutchinson County":[[13]],"King County":[[13]],"Knox County":[[13]],"Lipscomb County":[[13]],"Montague County":[[13]],"Moore County":[[13]],"Motley County":[[13]],"Ochiltree County":[[13]],"Oldham County":[[13]],"Potter County":[[13]],"Randall County":[[13]],"Roberts County":[[13]],"Sherman County":[[13]],"Wheeler County":[[13]],"Wichita County":[[13]],"Wilbarger County":[[13]],"Wise County":[[13,"includes Bridgeport and Runaway Bay"],[26,"includes Decatur and Rhome"]],"Chambers County":[[14,"includes Texas City"],[36,"includes Mont Belvieu and Baytown"]],"Galveston County":[[14]],"Jefferson County":[[14,"includes Port Arthur and Nederland"],[36,"includes Beaumont and China"]],"Orange County":[[14]],"Brooks County":[[15]],"Guadalupe County":[[15,"includes Seguin and Staples"],[28,"includes Schertz and Cibolo"]],"Hidalgo County":[[15,"includes McAllen and Edinburg"],[34,"includes Weslaco and San Juan"]],"Jim Wells County":[[15]],"Karnes County":[[15]],"Live Oak County":[[15]],"Wilson County":[[15]],"El Paso County":[[16,"includes El Paso and Socorro"],[23,"includes San Elizario and Clint"]],"Angelina County":[[17]],"Falls County":[[17]],"Houston County":[[17]],"Leon County":[[17]],"Limestone County":[[17]],"McLennan County":[[17]],"Milam County":[[17]],"Nacogdoches County":[[17]],"Robertson County":[[17]],"Trinity County":[[17]],"Andrews County":[[19]],"Bailey County":[[19]],"Borden County":[[19]],"Callahan County":[[19,"anchored by Lubbock"],[25,"includes Clyde and Baird"]],"Castro County":[[19]],"Cochran County":[[19]],"Crosby County":[[19]],"Dawson County":[[19]],"Fisher County":[[19]],"Floyd County":[[19]],"Gaines County":[[19]],"Garza County":[[19]],"Hale County":[[19]],"Haskell County":[[19]],"Hockley County":[[19]],"Howard County":[[19]],"Jones County":[[19]],"Kent County":[[19]],"Lamb County":[[19]],"Lubbock County":[[19]],"Lynn County":[[19]],"Martin County":[[19]],"Mitchell County":[[19]],"Nolan County":[[19]],"Parmer County":[[19]],"Scurry County":[[19]],"Shackelford County":[[19]],"Stonewall County":[[19]],"Swisher County":[[19]],"Taylor County":[[19]],"Terry County":[[19]],"Throckmorton County":[[19]],"Yoakum County":[[19]],"Bexar County":[[20,"includes San Antonio and Leon Valley"],[21,"includes Alamo Heights and Fair Oaks Ranch"],[23,"includes Helotes and Shavano Park"],[28,"includes Universal City and Schertz"],[35,"includes Converse and Live Oak"]],"Bandera County":[[21]],"Blanco County":[[21]],"Comal County":[[21,"includes New Braunfels and Bulverde"],[35,"includes Selma"]],"Gillespie County":[[21]],"Hays County":[[21,"includes Dripping Springs and Wimberley"],[35,"includes San Marcos and Kyle"]],"Kendall County":[[21]],"Kerr County":[[21]],"Real County":[[21]],"Matagorda County":[[22]],"Wharton County":[[22]],"Brewster County":[[23]],"Crane County":[[23]],"Crockett County":[[23]],"Culberson County":[[23]],"Dimmit County":[[23]],"Edwards County":[[23]],"Frio County":[[23]],"Hudspeth County":[[23]],"Jeff Davis County":[[23]],"Kinney County":[[23]],"La Salle County":[[23]],"Loving County":[[23]],"Maverick County":[[23]],"Medina County":[[23]],"Pecos County":[[23]],"Presidio County":[[23]],"Reagan County":[[23]],"Reeves County":[[23]],"Schleicher County":[[23]],"Sutton County":[[23]],"Terrell County":[[23]],"Upton County":[[23]],"Uvalde County":[[23]],"Val Verde County":[[23]],"Ward County":[[23]],"Winkler County":[[23]],"Zavala County":[[23]],"Comanche County":[[25]],"Eastland County":[[25]],"Erath County":[[25]],"Hood County":[[25]],"Jack County":[[25]],"Palo Pinto County":[[25]],"Somervell County":[[25]],"Stephens County":[[25]],"Young County":[[25]],"Cooke County":[[26]],"Aransas County":[[27]],"Bee County":[[27]],"Caldwell County":[[27]],"Calhoun County":[[27]],"DeWitt County":[[27]],"Goliad County":[[27]],"Gonzales County":[[27]],"Jackson County":[[27]],"Lavaca County":[[27]],"Nueces County":[[27]],"Refugio County":[[27]],"San Patricio County":[[27]],"Victoria County":[[27]],"Atascosa County":[[28]],"Duval County":[[28]],"Jim Hogg County":[[28]],"McMullen County":[[28]],"Starr County":[[28]],"Webb County":[[28]],"Zapata County":[[28]],"Bosque County":[[31]],"Burnet County":[[31]],"Coryell County":[[31]],"Hamilton County":[[31]],"Cameron County":[[34]],"Kenedy County":[[34]],"Kleberg County":[[34]],"Willacy County":[[34]],"Hardin County":[[36]],"Jasper County":[[36]],"Liberty County":[[36]],"Newton County":[[36]],"Tyler County":[[36]]}},"Utah":{"r":{"1":{"n":"Blake D. Moore","p":"Republican","v":"Yea"},"2":{"n":"Celeste Maloy","p":"Republican","v":"Yea"},"3":{"n":"Mike Kennedy","p":"Republican","v":"Yea"},"4":{"n":"Burgess Owens","p":"Republican","v":"Yea"}},"c":{"Box Elder County":[[1]],"Cache County":[[1]],"Davis County":[[1,"includes Layton and Kaysville"],[2,"includes Bountiful and Farmington"]],"Morgan County":[[1]],"Rich County":[[1]],"Salt Lake County":[[1,"includes Millcreek and Emigration Canyon metro township"],[2,"includes Salt Lake City and West Valley City"],[3,"includes Sandy and Draper"],[4,"includes West Jordan and South Jordan"]],"Summit County":[[1,"includes Coalville and Henefer"],[3,"includes Park City and Kamas"]],"Weber County":[[1]],"Beaver County":[[2]],"Garfield County":[[2]],"Iron County":[[2]],"Juab County":[[2,"includes Eureka"],[4,"includes Nephi and Mona"]],"Kane County":[[2]],"Millard County":[[2]],"Piute County":[[2]],"Sevier County":[[2]],"Tooele County":[[2]],"Washington County":[[2]],"Wayne County":[[2]],"Carbon County":[[3]],"Daggett County":[[3]],"Duchesne County":[[3]],"Emery County":[[3]],"Grand County":[[3]],"San Juan County":[[3]],"Uintah County":[[3]],"Utah County":[[3,"includes Provo and Orem"],[4,"includes Lehi and Eagle Mountain"]],"Wasatch County":[[3]],"Sanpete County":[[4]]}},"Vermont":{"r":{"0":{"n":"Becca Balint","p":"Democrat","v":"Nay"}},"al":1},"Virginia":{"r":{"1":{"n":"Robert J. Wittman","p":"Republican","v":"Yea"},"2":{"n":"Jennifer A. Kiggans","p":"Republican","v":"Yea"},"3":{"n":"Robert C. \"Bobby\" Scott","p":"Democrat","v":"Nay"},"4":{"n":"Jennifer L. McClellan","p":"Democrat","v":"Nay"},"5":{"n":"John J. McGuire III","p":"Republican","v":"Yea"},"6":{"n":"Ben Cline","p":"Republican","v":"Yea"},"7":{"n":"Eugene Simon Vindman","p":"Democrat","v":"Nay"},"8":{"n":"Donald S. Beyer, Jr.","p":"Democrat","v":"Nay"},"9":{"n":"H. Morgan Griffith","p":"Republican","v":"Yea"},"10":{"n":"Suhas Subramanyam","p":"Democrat","v":"Nay"},"11":{"n":"James R. Walkinshaw","p":"Democrat","v":"Vacant"}},"c":{"Chesterfield County":[[1,"anchored by Williamsburg"],[4,"anchored by Richmond"]],"Essex County":[[1]],"Gloucester County":[[1]],"Hanover County":[[1,"includes Ashland"],[5,"anchored by Lynchburg"]],"Henrico County":[[1,"anchored by Williamsburg"],[4,"anchored by Richmond"]],"James City County":[[1]],"King and Queen County":[[1]],"King William County":[[1]],"Lancaster County":[[1]],"Mathews County":[[1]],"Middlesex County":[[1]],"New Kent County":[[1]],"Northumberland County":[[1]],"Richmond County":[[1]],"Westmoreland County":[[1]],"York County":[[1]],"Poquoson city":[[1]],"Williamsburg city":[[1]],"Accomack County":[[2]],"Isle of Wight County":[[2]],"Northampton County":[[2]],"Southampton County":[[2,"includes Courtland and Ivor"],[4,"includes Boykins and Newsoms"]],"Chesapeake city":[[2,"includes Chesapeake"],[3,"anchored by Norfolk"]],"Franklin city":[[2]],"Suffolk city":[[2]],"Virginia Beach city":[[2]],"Hampton city":[[3]],"Newport News city":[[3]],"Norfolk city":[[3]],"Portsmouth city":[[3]],"Brunswick County":[[4]],"Charles City County":[[4]],"Dinwiddie County":[[4]],"Greensville County":[[4]],"Prince George County":[[4]],"Surry County":[[4]],"Sussex County":[[4]],"Colonial Heights city":[[4]],"Emporia city":[[4]],"Hopewell city":[[4]],"Petersburg city":[[4]],"Richmond city":[[4]],"Albemarle County":[[5,"includes Scottsville"],[7,"anchored by Fredericksburg"]],"Amelia County":[[5]],"Amherst County":[[5]],"Appomattox County":[[5]],"Bedford County":[[5,"anchored by Lynchburg"],[9,"includes Bedford"]],"Buckingham County":[[5]],"Campbell County":[[5]],"Charlotte County":[[5]],"Cumberland County":[[5]],"Fluvanna County":[[5]],"Goochland County":[[5]],"Halifax County":[[5]],"Louisa County":[[5]],"Lunenburg County":[[5]],"Mecklenburg County":[[5]],"Nelson County":[[5]],"Nottoway County":[[5]],"Pittsylvania County":[[5]],"Powhatan County":[[5]],"Prince Edward County":[[5]],"Charlottesville city":[[5]],"Danville city":[[5]],"Lynchburg city":[[5]],"Alleghany County":[[6]],"Augusta County":[[6]],"Bath County":[[6]],"Botetourt County":[[6]],"Clarke County":[[6]],"Frederick County":[[6]],"Highland County":[[6]],"Page County":[[6]],"Roanoke County":[[6,"includes Vinton"],[9,"anchored by Blacksburg"]],"Rockbridge County":[[6]],"Rockingham County":[[6]],"Shenandoah County":[[6]],"Warren County":[[6]],"Buena Vista city":[[6]],"Covington city":[[6]],"Harrisonburg city":[[6]],"Lexington city":[[6]],"Roanoke city":[[6]],"Salem city":[[6]],"Staunton city":[[6]],"Waynesboro city":[[6]],"Winchester city":[[6]],"Caroline County":[[7]],"Culpeper County":[[7]],"Greene County":[[7]],"King George County":[[7]],"Madison County":[[7]],"Orange County":[[7]],"Prince William County":[[7,"includes Dumfries and Occoquan"],[10,"includes Haymarket"]],"Spotsylvania County":[[7]],"Stafford County":[[7]],"Fredericksburg city":[[7]],"Arlington County":[[8]],"Fairfax County":[[8,"anchored by Alexandria"],[10,"includes Clifton"],[11,"includes Herndon and Vienna"]],"Alexandria city":[[8]],"Falls Church city":[[8]],"Bland County":[[9]],"Buchanan County":[[9]],"Carroll County":[[9]],"Craig County":[[9]],"Dickenson County":[[9]],"Floyd County":[[9]],"Franklin County":[[9]],"Giles County":[[9]],"Grayson County":[[9]],"Henry County":[[9]],"Lee County":[[9]],"Montgomery County":[[9]],"Patrick County":[[9]],"Pulaski County":[[9]],"Russell County":[[9]],"Scott County":[[9]],"Smyth County":[[9]],"Tazewell County":[[9]],"Washington County":[[9]],"Wise County":[[9]],"Wythe County":[[9]],"Bristol city":[[9]],"Galax city":[[9]],"Martinsville city":[[9]],"Norton city":[[9]],"Radford city":[[9]],"Fauquier County":[[10]],"Loudoun County":[[10]],"Rappahannock County":[[10]],"Manassas city":[[10]],"Manassas Park city":[[10]],"Fairfax city":[[11]]}},"Washington":{"r":{"1":{"n":"Suzan K. DelBene","p":"Democrat","v":"Nay"},"2":{"n":"Rick Larsen","p":"Democrat","v":"Nay"},"3":{"n":"Marie Gluesenkamp Perez","p":"Democrat","v":"Nay"},"4":{"n":"Dan Newhouse","p":"Republican","v":"Yea"},"5":{"n":"Michael Baumgartner","p":"Republican","v":"Yea"},"6":{"n":"Emily Randall","p":"Democrat","v":"Not Voting"},"7":{"n":"Pramila Jayapal","p":"Democrat","v":"Nay"},"8":{"n":"Kim Schrier","p":"Democrat","v":"Nay"},"9":{"n":"Adam Smith","p":"Democrat","v":"Nay"},"10":{"n":"Marilyn Strickland","p":"Democrat","v":"Nay"}},"c":{"King County":[[1,"includes Kirkland and Redmond"],[7,"includes Seattle and Shoreline"],[8,"includes Sammamish and Issaquah"],[9,"includes Bellevue and Kent"]],"Snohomish County":[[1,"includes Marysville and Lake Stevens"],[2,"includes Everett and Edmonds"],[8,"includes Sultan and Granite Falls"]],"Island County":[[2]],"San Juan County":[[2]],"Skagit County":[[2]],"Whatcom County":[[2]],"Clark County":[[3]],"Cowlitz County":[[3]],"Lewis County":[[3]],"Pacific County":[[3]],"Skamania County":[[3]],"Thurston County":[[3,"includes Rainier and Tenino"],[10,"includes Lacey and Olympia"]],"Wahkiakum County":[[3]],"Adams County":[[4,"includes Othello"],[5,"includes Ritzville and Lind"]],"Benton County":[[4]],"Douglas County":[[4]],"Franklin County":[[4,"includes Pasco"],[5,"includes Connell and Mesa"]],"Grant County":[[4]],"Klickitat County":[[4]],"Okanogan County":[[4]],"Yakima County":[[4]],"Asotin County":[[5]],"Columbia County":[[5]],"Ferry County":[[5]],"Garfield County":[[5]],"Lincoln County":[[5]],"Pend Oreille County":[[5]],"Spokane County":[[5]],"Stevens County":[[5]],"Walla Walla County":[[5]],"Whitman County":[[5]],"Clallam County":[[6]],"Grays Harbor County":[[6]],"Jefferson County":[[6]],"Kitsap County":[[6]],"Mason County":[[6]],"Pierce County":[[6,"includes Tacoma and Gig Harbor"],[8,"includes Bonney Lake and Orting"],[10,"includes Lakewood and Puyallup"]],"Chelan County":[[8]],"Kittitas County":[[8]]}},"West Virginia":{"r":{"1":{"n":"Carol D. Miller","p":"Republican","v":"Yea"},"2":{"n":"Riley M. Moore","p":"Republican","v":"Yea"}},"c":{"Boone County":[[1]],"Braxton County":[[1]],"Cabell County":[[1]],"Calhoun County":[[1]],"Clay County":[[1]],"Fayette County":[[1]],"Gilmer County":[[1]],"Greenbrier County":[[1]],"Jackson County":[[1]],"Kanawha County":[[1]],"Lincoln County":[[1]],"Logan County":[[1]],"McDowell County":[[1]],"Mason County":[[1]],"Mercer County":[[1]],"Mingo County":[[1]],"Monroe County":[[1]],"Nicholas County":[[1]],"Pendleton County":[[1]],"Pocahontas County":[[1]],"Putnam County":[[1]],"Raleigh County":[[1]],"Roane County":[[1]],"Summers County":[[1]],"Wayne County":[[1]],"Webster County":[[1]],"Wirt County":[[1]],"Wyoming County":[[1]],"Barbour County":[[2]],"Berkeley County":[[2]],"Brooke County":[[2]],"Doddridge County":[[2]],"Grant County":[[2]],"Hampshire County":[[2]],"Hancock County":[[2]],"Hardy County":[[2]],"Harrison County":[[2]],"Jefferson County":[[2]],"Lewis County":[[2]],"Marion County":[[2]],"Marshall County":[[2]],"Mineral County":[[2]],"Monongalia County":[[2]],"Morgan County":[[2]],"Ohio County":[[2]],"Pleasants County":[[2]],"Preston County":[[2]],"Randolph County":[[2]],"Ritchie County":[[2]],"Taylor County":[[2]],"Tucker County":[[2]],"Tyler County":[[2]],"Upshur County":[[2]],"Wetzel County":[[2]],"Wood County":[[2]]}},"Wisconsin":{"r":{"1":{"n":"Bryan Steil","p":"Republican","v":"Yea"},"2":{"n":"Mark Pocan","p":"Democrat","v":"Nay"},"3":{"n":"Derrick Van Orden","p":"Republican","v":"Yea"},"4":{"n":"Gwen Moore","p":"Democrat","v":"Nay"},"5":{"n":"Scott Fitzgerald","p":"Republican","v":"Yea"},"6":{"n":"Glenn Grothman","p":"Republican","v":"Yea"},"7":{"n":"Thomas P. Tiffany","p":"Republican","v":"Yea"},"8":{"n":"Tony Wied","p":"Republican","v":"Yea"}},"c":{"Kenosha County":[[1]],"Milwaukee County":[[1,"includes Oak Creek and Franklin"],[4,"includes Milwaukee and Wauwatosa"],[5,"includes West Allis and Greenfield"]],"Racine County":[[1]],"Rock County":[[1,"includes Janesville and Beloit"],[2,"includes Edgerton and Evansville"]],"Walworth County":[[1,"includes Whitewater and Elkhorn"],[5,"includes East Troy and Mukwonago"]],"Dane County":[[2]],"Green County":[[2]],"Iowa County":[[2]],"Lafayette County":[[2]],"Sauk County":[[2,"includes Baraboo and Reedsburg"],[3,"includes La Valle and Ironton"]],"Adams County":[[3]],"Buffalo County":[[3]],"Chippewa County":[[3,"includes Chippewa Falls and Lake Hallie"],[7,"includes Stanley and Bloomer"]],"Crawford County":[[3]],"Dunn County":[[3]],"Eau Claire County":[[3]],"Grant County":[[3]],"Jackson County":[[3,"includes Black River Falls and Merrillan"],[7,"anchored by Wausau"]],"Juneau County":[[3,"includes Mauston and New Lisbon"],[7,"includes Necedah"]],"La Crosse County":[[3]],"Monroe County":[[3,"includes Sparta and Tomah"],[7,"includes Warrens and Wyeville"]],"Pepin County":[[3]],"Pierce County":[[3]],"Portage County":[[3]],"Richland County":[[3]],"Trempealeau County":[[3]],"Vernon County":[[3]],"Wood County":[[3,"includes Wisconsin Rapids and Nekoosa"],[7,"includes Marshfield and Pittsville"]],"Dodge County":[[5,"includes Watertown and Horicon"],[6,"includes Beaver Dam and Waupun"]],"Jefferson County":[[5]],"Washington County":[[5]],"Waukesha County":[[5]],"Calumet County":[[6,"includes New Holstein and Menasha"],[8,"includes Harrison and Appleton"]],"Columbia County":[[6]],"Fond du Lac County":[[6]],"Green Lake County":[[6]],"Manitowoc County":[[6]],"Marquette County":[[6]],"Ozaukee County":[[6]],"Sheboygan County":[[6]],"Waushara County":[[6]],"Winnebago County":[[6,"includes Oshkosh and Neenah"],[8,"includes Appleton"]],"Ashland County":[[7]],"Barron County":[[7]],"Bayfield County":[[7]],"Burnett County":[[7]],"Clark County":[[7]],"Douglas County":[[7]],"Florence County":[[7]],"Forest County":[[7]],"Iron County":[[7]],"Langlade County":[[7]],"Lincoln County":[[7]],"Marathon County":[[7]],"Oneida County":[[7]],"Polk County":[[7]],"Price County":[[7]],"Rusk County":[[7]],"St. Croix County":[[7]],"Sawyer County":[[7]],"Taylor County":[[7]],"Vilas County":[[7]],"Washburn County":[[7]],"Brown County":[[8]],"Door County":[[8]],"Kewaunee County":[[8]],"Marinette County":[[8]],"Menominee County":[[8]],"Oconto County":[[8]],"Outagamie County":[[8]],"Shawano County":[[8]],"Waupaca County":[[8]]}},"Wyoming":{"r":{"0":{"n":"Harriet M. Hageman","p":"Republican","v":"Yea"}},"al":1}};
+(function () {
+  var select = document.getElementById("state-select");
+  var body = document.getElementById("house-body");
+  var FALLBACK = '<p class="fallback-line">Still not sure which district you are in? The House runs an official finder — it will ask for your address: <a href="https://www.house.gov/representatives/find-your-representative" target="_blank" rel="noopener">Find Your Representative at house.gov</a></p>';
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function repCard(state, dkey) {
+    var H = HOUSE[state];
+    var r = H.r[dkey];
+    var atLarge = !!H.al;
+    var badge, line;
+    if (r.v === "Yea") {
+      badge = '<span class="vote-badge vote-yes">Voted Yes</span>';
+      line = "Voted to pass the Rescissions Act in the House — the vote that took back the money in Cases 001–012.";
+    } else if (r.v === "Nay") {
+      badge = '<span class="vote-badge vote-no">Voted No</span>';
+      line = "Voted against the Rescissions Act in the House — to leave the money in place.";
+    } else if (r.v === "Not Voting") {
+      badge = '<span class="vote-badge vote-nv">Did Not Vote</span>';
+      line = "Recorded as not voting in the Clerk's official record, Roll Call 168 — the bill passed 214–212 without this vote.";
+    } else {
+      badge = '<span class="vote-badge vote-nv">Seat Vacant</span>';
+      line = "This seat sat empty when the House voted on June 12, 2025 — nobody cast a vote for this district. The member named above holds the seat today.";
+    }
+    var where = atLarge ? esc(state) + " — the state's only House seat"
+                        : esc(state) + ", District " + dkey;
+    var h = '<article class="card senator-card">'
+      + '<h3 class="card-title">' + esc(r.n) + '</h3>'
+      + '<p class="senator-party">' + esc(r.p) + ' — U.S. Representative for ' + where + '</p>'
+      + badge
+      + '<p class="vote-line">' + line + '</p>';
+    if (r.v === "Yea" && !r.now && !r.vac) {
+      h += '<p class="vote-line" style="margin-top:8px">Accountability: all 435 House seats were on the ballot in November 2026 — this vote was on the record in that election.</p>';
+    }
+    if (r.now) {
+      h += '<p class="vote-line" style="margin-top:8px">The seat has changed hands since this vote — it is held today by ' + esc(r.now) + ' (' + esc(r.np) + ').</p>';
+    }
+    if (r.vac) {
+      h += '<p class="vote-line" style="margin-top:8px">This seat is empty today — no successor has been sworn in yet (Clerk of the House, December 2026).</p>';
+    }
+    if (r.cs && r.cs.length) {
+      h += '<div class="btn-row case-btns">';
+      r.cs.forEach(function (c) {
+        h += '<a class="btn btn-ghost" href="' + esc(c[0]) + '">' + esc(c[1]) + '</a>';
+      });
+      h += '</div>';
+    } else if (r.v === "Yea") {
+      h += '<div class="btn-row case-btns"><a class="btn btn-ghost" href="index.html#cases">See the cases this vote covered</a></div>';
+    }
+    return h + '</article>';
+  }
+  function render() {
+    var state = select.value;
+    var H = HOUSE[state];
+    if (!H) {
+      body.innerHTML = '<p class="house-hint">Pick your state above and your representative finder appears here — by county, no address needed.</p>';
+      return;
+    }
+    if (H.al) {
+      body.innerHTML = repCard(state, "0") + WD_WATCH;
+      return;
+    }
+    var counties = Object.keys(H.c).sort();
+    var h = '<div class="state-picker county-wrap">'
+      + '<label for="county-select">Your county — ' + esc(state) + '</label>'
+      + '<select id="county-select" aria-label="Choose your county">'
+      + '<option value="">Choose your county…</option>';
+    counties.forEach(function (c) { h += '<option value="' + esc(c) + '">' + esc(c) + '</option>'; });
+    h += '</select></div>' + FALLBACK + '<div id="rep-area" aria-live="polite"></div>';
+    body.innerHTML = h;
+    var csel = document.getElementById("county-select");
+    var area = document.getElementById("rep-area");
+    csel.addEventListener("change", function () {
+      var list = H.c[csel.value];
+      if (!list) { area.innerHTML = ""; return; }
+      if (list.length === 1) {
+        area.innerHTML = repCard(state, String(list[0][0])) + WD_WATCH;
+        return;
+      }
+      var d = '<p class="split-note">' + esc(csel.value) + ' is split between ' + list.length + ' districts. Pick the one that sounds like where you live:</p><div class="district-choices">';
+      list.forEach(function (item) {
+        var label = 'District ' + item[0];
+        if (item[1]) label += ' — ' + item[1];
+        d += '<button type="button" class="btn btn-ghost" data-dist="' + item[0] + '" aria-pressed="false">' + esc(label) + '</button>';
+      });
+      d += '</div><div class="district-result"></div>';
+      area.innerHTML = d;
+      var result = area.querySelector(".district-result");
+      area.querySelectorAll("[data-dist]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          area.querySelectorAll("[data-dist]").forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+          btn.setAttribute("aria-pressed", "true");
+          result.innerHTML = repCard(state, btn.getAttribute("data-dist")) + WD_WATCH;
+        });
+      });
+    });
+  }
+  select.addEventListener("change", render);
+})();
+</script>
+</body>
+</html>
